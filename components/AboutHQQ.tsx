@@ -29,23 +29,23 @@ export default function AboutHQQ() {
       className="scroll-mt-14 bg-white px-6 py-12 text-[#1d1d1f] md:px-12 md:py-16 lg:px-16"
     >
       <div className="mx-auto max-w-[1280px]">
-        <div className="mx-auto flex max-w-[780px] flex-col items-center gap-8 text-center">
+        <div className="mx-auto flex max-w-[780px] flex-col items-center gap-8 text-center lg:grid lg:max-w-none lg:grid-cols-12 lg:items-stretch lg:gap-14 lg:text-left">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.25 }}
             transition={{ duration: 0.9, ease: EASE }}
-            className="flex flex-col items-center"
+            className="flex flex-col items-center lg:col-span-5 lg:items-start"
           >
             <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#0071e3]">
               Tentang Kami
             </p>
-            <div className="pt-5">
+            <div className="pt-5 lg:flex lg:w-full lg:flex-1 lg:items-center lg:justify-center lg:pt-6">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/images/hqq-logo.png"
                 alt="Logo HQQ 华麒乾"
-                className="mx-auto h-auto w-full max-w-[240px] object-contain mix-blend-multiply md:max-w-[300px]"
+                className="mx-auto h-auto w-full max-w-[240px] object-contain mix-blend-multiply md:max-w-[280px] lg:h-full lg:max-h-[340px] lg:w-auto lg:max-w-full"
               />
             </div>
           </motion.div>
@@ -55,9 +55,9 @@ export default function AboutHQQ() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.9, delay: 0.08, ease: EASE }}
-            className="space-y-5 text-center text-[16px] leading-[1.75] text-[#424245]"
+            className="space-y-5 text-[16px] leading-[1.75] text-[#424245] lg:col-span-7 lg:flex lg:flex-col lg:justify-center"
           >
-            <p className="text-center font-sans text-[22px] font-semibold leading-[1.35] tracking-tight text-[#1d1d1f] md:text-[26px]">
+            <p className="text-center font-sans text-[22px] font-semibold leading-[1.35] tracking-tight text-[#1d1d1f] md:text-[26px] lg:text-left">
               Kami percaya meja mahjong tidak harus disembunyikan di ruang
               terpisah.
             </p>

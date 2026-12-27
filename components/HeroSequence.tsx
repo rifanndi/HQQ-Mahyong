@@ -284,7 +284,7 @@ function drawFloatingTiles(
   const isMobile = width < 640;
   const isTablet = width >= 640 && width < 1024;
   const cx = width * 0.5;
-  const cy = height * (isMobile ? 0.49 : isTablet ? 0.53 : 0.67);
+  const cy = height * (isMobile ? 0.49 : isTablet ? 0.53 : 0.58);
 
   // Ukuran dasar kartu besar, lalu mengecil halus saat scroll
   const scrollScale = 1.06 - progress * 0.62;
@@ -299,7 +299,7 @@ function drawFloatingTiles(
   const spreadX =
     Math.min(width * (isMobile ? 0.45 : 0.42), 540) * (1 - progress * 0.35);
   const spreadY =
-    Math.min(height * (isMobile ? 0.18 : isTablet ? 0.21 : 0.25), 210) *
+    Math.min(height * (isMobile ? 0.18 : isTablet ? 0.21 : 0.21), 195) *
     (1 - progress * 0.35);
 
   const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
@@ -507,7 +507,7 @@ export default function HeroSequence() {
         {/* Apple-style Centered Header */}
         <motion.div
           style={{ opacity: headerOpacity, y: headerY }}
-          className="relative z-20 mx-auto max-w-[780px] px-6 pt-[62px] text-center sm:pt-[58px] lg:pt-5"
+          className="relative z-20 mx-auto max-w-[780px] px-6 pt-[62px] text-center sm:pt-[58px] lg:pt-8"
         >
           <h1 className="font-sans text-[36px] font-semibold leading-[1.06] tracking-[-0.03em] text-[#1d1d1f] sm:text-[48px] md:text-[60px]">
             Songxia Putih Bulan
