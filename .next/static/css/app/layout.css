@@ -693,6 +693,11 @@ video {
     overflow-x: clip;
   }
 
+  html.dragon-cursor-active,
+  html.dragon-cursor-active * {
+    cursor: none !important;
+  }
+
   ::-moz-selection {
     background-color: rgba(0, 113, 227, 0.2);
     color: #1d1d1f;
@@ -704,6 +709,12 @@ video {
   }
 .pointer-events-none {
   pointer-events: none;
+}
+.\!visible {
+  visibility: visible !important;
+}
+.visible {
+  visibility: visible;
 }
 .fixed {
   position: fixed;
@@ -811,6 +822,12 @@ video {
 }
 .z-\[5\] {
   z-index: 5;
+}
+.z-\[9998\] {
+  z-index: 9998;
+}
+.z-\[9999\] {
+  z-index: 9999;
 }
 .mx-auto {
   margin-left: auto;
@@ -1136,6 +1153,9 @@ video {
 }
 .shrink-0 {
   flex-shrink: 0;
+}
+.origin-center {
+  transform-origin: center;
 }
 .-translate-y-\[5px\] {
   --tw-translate-y: -5px;
@@ -2292,6 +2312,10 @@ video {
   --tw-drop-shadow: drop-shadow(0 1px 0 rgba(255,255,255,0.6));
   filter: var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow);
 }
+.drop-shadow-\[0_6px_12px_rgba\(0\2c 0\2c 0\2c 0\.22\)\] {
+  --tw-drop-shadow: drop-shadow(0 6px 12px rgba(0,0,0,0.22));
+  filter: var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow);
+}
 .filter {
   filter: var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow);
 }
@@ -2350,6 +2374,9 @@ video {
 .transition-transform {
   transition-property: transform;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+.duration-150 {
   transition-duration: 150ms;
 }
 .duration-200 {

@@ -26,6 +26,11 @@
     overflow-x: clip;
   }
 
+  html.dragon-cursor-active,
+  html.dragon-cursor-active * {
+    cursor: none !important;
+  }
+
   ::selection {
     background-color: rgba(0, 113, 227, 0.2);
     color: #1d1d1f;

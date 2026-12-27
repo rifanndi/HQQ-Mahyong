@@ -3,6 +3,7 @@ import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/components/CartProvider";
 import ChineseAudioPlayer from "@/components/ChineseAudioPlayer";
+import DragonCursor from "@/components/DragonCursor";
 
 const fraunces = Fraunces({
   subsets: ["latin"],
@@ -40,6 +41,7 @@ export default function RootLayout({
       <body className="bg-[#fbfbfd] font-sans text-[#1d1d1f] antialiased">
         <CartProvider>{children}</CartProvider>
         <ChineseAudioPlayer />
+        <DragonCursor />
       </body>
     </html>
   );
