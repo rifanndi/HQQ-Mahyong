@@ -9,7 +9,7 @@ export default function Footer() {
         </p>
 
         <div className="flex flex-col items-start justify-between gap-4 pt-6 md:flex-row md:items-center">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/images/hqq-logo.png"
@@ -20,8 +20,16 @@ export default function Footer() {
               HQQ
             </span>
             <span className="text-[12px]">
-              © {new Date().getFullYear()} Songxia Maison · HQQ. Hak cipta
-              dilindungi.
+              © {new Date().getFullYear()} Copyright by HQQ Indonesia · Powered
+              by{" "}
+              <a
+                href="https://nxasolution.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-[#1d1d1f]/80 underline-offset-2 hover:text-[#1d1d1f] hover:underline"
+              >
+                nxasolution.com
+              </a>
             </span>
           </div>
 

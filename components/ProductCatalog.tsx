@@ -266,10 +266,10 @@ export default function ProductCatalog() {
     const velocity = dragOffset / elapsed; // px per ms
 
     if (isDragging) {
-      if (dragOffset < -55 || velocity < -0.45) {
+      if (dragOffset < -35 || velocity < -0.3) {
         setSheetSnap("expanded");
-      } else if (dragOffset > 110 || velocity > 0.55) {
-        if (sheetSnap === "expanded" && dragOffset < 220 && velocity < 0.9) {
+      } else if (dragOffset > 100 || velocity > 0.5) {
+        if (sheetSnap === "expanded" && dragOffset < 220 && velocity < 0.85) {
           setSheetSnap("peek");
         } else {
           closeSheet();
@@ -286,11 +286,24 @@ export default function ProductCatalog() {
   return (
     <section
       id="katalog"
-      className="scroll-mt-14 bg-white p-3 md:p-4"
+      className="relative scroll-mt-14 overflow-hidden bg-[#fbfbfd] px-3 pb-10 pt-3 md:px-4 md:pb-14 md:pt-4"
       aria-label="Katalog Produk Songxia"
     >
-      {/* Apple-style 2-Column Bento Promo Grid */}
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
+      {/* Subtle ambient light orbs so iOS 26 Liquid Glass cards refract depth */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden"
+      >
+        <div className="absolute -left-24 top-10 h-96 w-96 rounded-full bg-[#d6c7b2]/35 blur-[120px]" />
+        <div className="absolute right-0 top-1/3 h-[420px] w-[420px] rounded-full bg-[#bfd4ea]/35 blur-[130px]" />
+        <div className="absolute bottom-24 left-1/3 h-80 w-80 rounded-full bg-[#2c2c30]/10 blur-[120px]" />
+        {/* Smooth top & bottom fade into #fbfbfd so there is no hard seam */}
+        <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#fbfbfd] to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#fbfbfd] via-[#fbfbfd]/80 to-transparent" />
+      </div>
+
+      {/* Apple-style 2-Column Bento Promo Grid with iOS 26 Liquid Glass */}
+      <div className="relative z-10 grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
         {VARIANTS.map((item, idx) => {
           const isDark = item.theme === "dark";
           return (
@@ -304,14 +317,24 @@ export default function ProductCatalog() {
                 delay: (idx % 2) * 0.08,
                 ease: EASE,
               }}
-              className={`flex flex-col justify-between overflow-hidden rounded-2xl pt-10 text-center md:pt-12 ${
+              className={`relative flex flex-col justify-between overflow-hidden rounded-[26px] pt-10 text-center transition-transform duration-500 md:pt-12 ${
                 isDark
-                  ? "bg-black text-white"
-                  : "bg-[#f5f5f7] text-[#1d1d1f]"
+                  ? "liquid-glass bg-[#0e0e10]/85 text-white"
+                  : "liquid-glass-light !border !border-[#d2d2d7]/90 text-[#1d1d1f]"
               }`}
             >
+              {/* Specular top glass sheen */}
+              <div
+                aria-hidden="true"
+                className={`pointer-events-none absolute inset-x-0 top-0 h-24 ${
+                  isDark
+                    ? "bg-gradient-to-b from-white/[0.08] to-transparent"
+                    : "bg-gradient-to-b from-white/70 to-transparent"
+                }`}
+              />
+
               {/* Centered Apple-style Header + Pill Buttons */}
-              <div className="mx-auto max-w-[460px] px-6">
+              <div className="relative z-10 mx-auto max-w-[460px] px-6">
                 <h3 className="font-sans text-[28px] font-semibold leading-[1.1] tracking-[-0.02em] md:text-[36px]">
                   {item.name}
                 </h3>
@@ -324,7 +347,7 @@ export default function ProductCatalog() {
                 </p>
                 <p
                   className={`mt-1.5 text-[13px] leading-[1.5] ${
-                    isDark ? "text-[#86868b]" : "text-[#6e6e73]"
+                    isDark ? "text-[#a1a1a6]" : "text-[#6e6e73]"
                   }`}
                 >
                   {item.dimensionsOpen} · {item.cycle} ({item.noise})
@@ -333,17 +356,17 @@ export default function ProductCatalog() {
                 <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
                   <a
                     href="#reservasi"
-                    className="rounded-full bg-[#0071e3] px-5 py-2 text-[13px] font-medium text-white transition-colors duration-300 hover:bg-[#0077ed]"
+                    className="rounded-full bg-[#0071e3] px-5 py-2 text-[13px] font-medium text-white shadow-[0_6px_18px_rgba(0,113,227,0.28)] transition-all duration-300 hover:bg-[#0077ed]"
                   >
                     Konsultasi
                   </a>
                   <button
                     type="button"
                     onClick={() => openGlassdoor(item)}
-                    className={`rounded-full border px-5 py-2 text-[13px] font-medium transition-colors duration-300 ${
+                    className={`rounded-full border px-5 py-2 text-[13px] font-medium backdrop-blur-md transition-all duration-300 ${
                       isDark
-                        ? "border-[#2997ff] text-[#2997ff] hover:bg-[#0071e3] hover:text-white"
-                        : "border-[#0071e3] text-[#0071e3] hover:bg-[#0071e3] hover:text-white"
+                        ? "border-white/25 bg-white/10 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] hover:border-[#2997ff] hover:bg-[#0071e3]"
+                        : "border-white/80 bg-white/60 text-[#0071e3] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_4px_14px_rgba(0,0,0,0.06)] hover:bg-[#0071e3] hover:text-white"
                     }`}
                   >
                     Detail
@@ -352,8 +375,12 @@ export default function ProductCatalog() {
               </div>
 
               {/* Clean Product Image Area */}
-              <div className="mt-8 aspect-[16/10] w-full overflow-hidden px-4 pb-4 md:px-6 md:pb-6">
-                <div className="h-full w-full overflow-hidden rounded-2xl">
+              <div className="relative z-10 mt-8 aspect-[16/10] w-full overflow-hidden px-4 pb-4 md:px-6 md:pb-6">
+                <div
+                  className={`h-full w-full overflow-hidden rounded-2xl border ${
+                    isDark ? "border-white/15" : "border-white/80 shadow-sm"
+                  }`}
+                >
                   {item.media === "sequence" ? (
                     <SequencePreview active />
                   ) : (
@@ -394,8 +421,15 @@ export default function ProductCatalog() {
             <motion.div
               initial={{ y: "100%" }}
               animate={{
-                y: isDragging ? Math.max(-24, dragOffset) : 0,
-                height: sheetSnap === "expanded" ? "92dvh" : "60dvh",
+                y: isDragging && dragOffset > 0 ? dragOffset : 0,
+                height:
+                  isDragging && dragOffset < 0
+                    ? sheetSnap === "peek"
+                      ? `min(96dvh, calc(60dvh + ${Math.abs(dragOffset)}px))`
+                      : `min(98dvh, calc(96dvh + ${Math.abs(dragOffset) * 0.25}px))`
+                    : sheetSnap === "expanded"
+                    ? "96dvh"
+                    : "60dvh",
               }}
               exit={{ y: "100%" }}
               transition={
@@ -408,11 +442,17 @@ export default function ProductCatalog() {
               onPointerMove={(e) => handleDragMove(e.clientY)}
               onPointerUp={handleDragEnd}
               onPointerCancel={handleDragEnd}
-              className="liquid-glass-sheet relative z-10 flex max-h-[94dvh] w-full max-w-[920px] flex-col overflow-hidden rounded-t-[28px] text-[#111111] md:rounded-t-[32px]"
+              className="liquid-glass-sheet relative z-10 flex max-h-[97dvh] w-full max-w-[920px] flex-col overflow-hidden rounded-t-[28px] text-[#111111] md:rounded-t-[32px]"
             >
               {/* Drag Handle & Sticky Sheet Header */}
               <div
-                onPointerDown={(e) => handleDragStart(e.clientY, "handle")}
+                onPointerDown={(e) => {
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  handleDragStart(e.clientY, "handle");
+                }}
+                onPointerMove={(e) => handleDragMove(e.clientY)}
+                onPointerUp={handleDragEnd}
+                onPointerCancel={handleDragEnd}
                 className="shrink-0 cursor-grab touch-none select-none border-b border-black/[0.08] px-5 pb-3.5 pt-2.5 active:cursor-grabbing md:px-8"
               >
                 <button
@@ -457,7 +497,7 @@ export default function ProductCatalog() {
                 </div>
               </div>
 
-              {/* Scrollable Sheet Body with Scroll Hand-off */}
+              {/* Scrollable Sheet Body with Mandatory Smooth Snap & Scroll Hand-off */}
               <div
                 ref={scrollRef}
                 onTouchStart={(e) =>
@@ -465,25 +505,25 @@ export default function ProductCatalog() {
                 }
                 onTouchMove={(e) => handleDragMove(e.touches[0].clientY)}
                 onTouchEnd={handleDragEnd}
-                className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 md:px-8 md:py-6"
+                className="min-h-0 flex-1 snap-y snap-mandatory overflow-y-auto overscroll-contain scroll-smooth px-5 py-5 [-webkit-overflow-scrolling:touch] md:px-8 md:py-6"
               >
                 <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:gap-8">
-                  <div className="min-w-0 space-y-3 md:col-span-7">
+                  <div className="min-w-0 snap-start space-y-3 md:col-span-7">
                     <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-black/[0.08] bg-black/5">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={glassdoorVariant.gallery[galleryIdx]}
                         alt={`${glassdoorVariant.name} galeri ${galleryIdx + 1}`}
-                        className="h-full w-full object-cover"
+                        className="h-full w-full object-cover transition-opacity duration-300"
                       />
                     </div>
-                    <div className="flex flex-wrap gap-2.5">
+                    <div className="flex snap-x snap-mandatory gap-2.5 overflow-x-auto scroll-smooth pb-1">
                       {glassdoorVariant.gallery.map((src, i) => (
                         <button
                           key={src}
                           type="button"
                           onClick={() => setGalleryIdx(i)}
-                          className={`h-14 w-18 shrink-0 overflow-hidden rounded-xl border-2 transition-all ${
+                          className={`h-14 w-18 shrink-0 snap-start overflow-hidden rounded-xl border-2 transition-all ${
                             galleryIdx === i
                               ? "border-[#1d1d1f] shadow-sm"
                               : "border-transparent opacity-60 hover:opacity-95"
@@ -500,7 +540,7 @@ export default function ProductCatalog() {
                     </div>
                   </div>
 
-                  <div className="flex flex-col justify-between md:col-span-5">
+                  <div className="flex snap-start flex-col justify-between md:col-span-5">
                     <div>
                       <p className="font-sans text-[24px] font-semibold tabular-nums text-[#111111]">
                         {formatIDR(glassdoorVariant.price)}
