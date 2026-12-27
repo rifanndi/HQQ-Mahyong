@@ -6,8 +6,8 @@ import ChineseAudioPlayer from "@/components/ChineseAudioPlayer";
 
 const fraunces = Fraunces({
   subsets: ["latin"],
-  weight: ["300", "400", "500"],
-  style: ["normal", "italic"],
+  weight: ["400", "500"],
+  style: ["normal"],
   variable: "--font-serif",
   display: "swap",
 });
