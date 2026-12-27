@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -61,9 +61,118 @@ const CRAFT_CARDS: CraftCard[] = [
 
 export default function Craftsmanship() {
   const [activeCode, setActiveCode] = useState<string | null>(null);
+  const [hoveredCode, setHoveredCode] = useState<string | null>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isInteracting, setIsInteracting] = useState(false);
+  const prefersReduced = useReducedMotion();
+
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const isPointerDownRef = useRef(false);
+  const dragStartXRef = useRef(0);
+  const scrollStartLeftRef = useRef(0);
+  const hasDraggedRef = useRef(false);
 
   const toggleCard = (code: string) => {
+    if (hasDraggedRef.current) return;
     setActiveCode((prev) => (prev === code ? null : code));
+  };
+
+  const scrollToSlide = (index: number) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const clamped =
+      ((index % CRAFT_CARDS.length) + CRAFT_CARDS.length) % CRAFT_CARDS.length;
+    const cardEl = track.children[clamped] as HTMLElement | undefined;
+    if (!cardEl) return;
+    track.scrollTo({
+      left: cardEl.offsetLeft - track.offsetLeft,
+      behavior: "smooth",
+    });
+    setActiveIndex(clamped);
+  };
+
+  useEffect(() => {
+    if (
+      prefersReduced ||
+      activeCode !== null ||
+      hoveredCode !== null ||
+      isInteracting
+    ) {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setActiveIndex((prev) => {
+        const next = (prev + 1) % CRAFT_CARDS.length;
+        const track = trackRef.current;
+        const cardEl = track?.children[next] as HTMLElement | undefined;
+        if (track && cardEl) {
+          track.scrollTo({
+            left: cardEl.offsetLeft - track.offsetLeft,
+            behavior: "smooth",
+          });
+        }
+        return next;
+      });
+    }, 2000);
+    return () => window.clearInterval(timer);
+  }, [activeCode, hoveredCode, isInteracting, prefersReduced]);
+
+  const handleTrackScroll = () => {
+    const track = trackRef.current;
+    if (!track) return;
+    const children = Array.from(track.children) as HTMLElement[];
+    if (children.length === 0) return;
+
+    let closestIdx = 0;
+    let minDiff = Infinity;
+    for (let i = 0; i < children.length; i++) {
+      const diff = Math.abs(
+        children[i].offsetLeft - track.offsetLeft - track.scrollLeft
+      );
+      if (diff < minDiff) {
+        minDiff = diff;
+        closestIdx = i;
+      }
+    }
+    setActiveIndex(closestIdx);
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const track = trackRef.current;
+    if (!track) return;
+    setIsInteracting(true);
+    isPointerDownRef.current = true;
+    hasDraggedRef.current = false;
+    dragStartXRef.current = e.clientX;
+    scrollStartLeftRef.current = track.scrollLeft;
+    track.style.scrollSnapType = "none";
+    track.style.scrollBehavior = "auto";
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isPointerDownRef.current) return;
+    const track = trackRef.current;
+    if (!track) return;
+    const dx = e.clientX - dragStartXRef.current;
+    if (Math.abs(dx) > 6) {
+      hasDraggedRef.current = true;
+    }
+    track.scrollLeft = scrollStartLeftRef.current - dx;
+  };
+
+  const handlePointerUpOrLeave = () => {
+    setIsInteracting(false);
+    if (!isPointerDownRef.current) return;
+    isPointerDownRef.current = false;
+    const track = trackRef.current;
+    if (track) {
+      track.style.scrollSnapType = "";
+      track.style.scrollBehavior = "";
+    }
+    window.setTimeout(() => {
+      hasDraggedRef.current = false;
+    }, 60);
   };
 
   return (
@@ -91,7 +200,17 @@ export default function Craftsmanship() {
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
+        <div
+          ref={trackRef}
+          onScroll={handleTrackScroll}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUpOrLeave}
+          onPointerLeave={handlePointerUpOrLeave}
+          onTouchStart={() => setIsInteracting(true)}
+          onTouchEnd={() => setIsInteracting(false)}
+          className="flex cursor-grab snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-3 [-webkit-overflow-scrolling:touch] [scrollbar-width:none] active:cursor-grabbing md:gap-6 [&::-webkit-scrollbar]:hidden"
+        >
           {CRAFT_CARDS.map((card, idx) => {
             const isActive = activeCode === card.code;
 
@@ -103,13 +222,18 @@ export default function Craftsmanship() {
                 viewport={{ once: true, amount: 0.15 }}
                 transition={{
                   duration: 0.85,
-                  delay: (idx % 2) * 0.08,
+                  delay: Math.min(idx * 0.06, 0.18),
                   ease: EASE,
                 }}
+                className="w-[84vw] shrink-0 snap-center sm:w-[68vw] md:w-[48%] md:snap-start lg:w-[46%]"
               >
                 <button
                   type="button"
                   onClick={() => toggleCard(card.code)}
+                  onMouseEnter={() => setHoveredCode(card.code)}
+                  onMouseLeave={() =>
+                    setHoveredCode((prev) => (prev === card.code ? null : prev))
+                  }
                   aria-expanded={isActive}
                   className="group relative block aspect-[4/3] w-full overflow-hidden rounded-2xl border border-black/[0.08] bg-black text-left shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                 >
@@ -118,7 +242,8 @@ export default function Craftsmanship() {
                   <img
                     src={card.src}
                     alt={card.alt}
-                    className={`h-full w-full object-cover transition-all duration-[450ms] ease-heritage group-hover:scale-[1.03] group-hover:blur-md ${
+                    draggable={false}
+                    className={`h-full w-full select-none object-cover transition-all duration-[450ms] ease-heritage group-hover:scale-[1.03] group-hover:blur-md ${
                       isActive ? "scale-[1.03] blur-md" : ""
                     }`}
                   />
@@ -187,6 +312,46 @@ export default function Craftsmanship() {
               </motion.article>
             );
           })}
+        </div>
+
+        {/* Smooth Slider Controls & Pagination Dots */}
+        <div className="mt-5 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2">
+            {CRAFT_CARDS.map((card, i) => (
+              <button
+                key={card.code}
+                type="button"
+                onClick={() => scrollToSlide(i)}
+                aria-label={`Lihat slide ${card.code}: ${card.title}`}
+                className={`h-2 rounded-full transition-all duration-300 ${
+                  activeIndex === i
+                    ? "w-7 bg-[#1d1d1f]"
+                    : "w-2 bg-black/20 hover:bg-black/40"
+                }`}
+              />
+            ))}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => scrollToSlide(activeIndex - 1)}
+              disabled={activeIndex === 0}
+              aria-label="Slide sebelumnya"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-black/10 bg-white/80 text-[15px] text-[#1d1d1f] shadow-sm backdrop-blur-md transition-all hover:bg-white disabled:opacity-35"
+            >
+              ←
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToSlide(activeIndex + 1)}
+              disabled={activeIndex === CRAFT_CARDS.length - 1}
+              aria-label="Slide berikutnya"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-black/10 bg-white/80 text-[15px] text-[#1d1d1f] shadow-sm backdrop-blur-md transition-all hover:bg-white disabled:opacity-35"
+            >
+              →
+            </button>
+          </div>
         </div>
       </div>
     </section>
