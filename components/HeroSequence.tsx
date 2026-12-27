@@ -282,18 +282,25 @@ function drawFloatingTiles(
   ctx.clearRect(0, 0, width, height);
 
   const isMobile = width < 640;
+  const isTablet = width >= 640 && width < 1024;
   const cx = width * 0.5;
-  const cy = height * (isMobile ? 0.68 : 0.67);
+  const cy = height * (isMobile ? 0.51 : isTablet ? 0.55 : 0.67);
 
   // Ukuran dasar kartu besar, lalu mengecil halus saat scroll
   const scrollScale = 1.06 - progress * 0.62;
   const baseW =
-    Math.min(width * (isMobile ? 0.16 : 0.095), height * 0.16, 118) *
-    scrollScale;
+    Math.min(
+      width * (isMobile ? 0.155 : isTablet ? 0.115 : 0.095),
+      height * (isMobile ? 0.14 : 0.16),
+      118
+    ) * scrollScale;
   const baseH = baseW * 1.38;
 
-  const spreadX = Math.min(width * (isMobile ? 0.46 : 0.42), 540) * (1 - progress * 0.35);
-  const spreadY = Math.min(height * 0.25, 210) * (1 - progress * 0.35);
+  const spreadX =
+    Math.min(width * (isMobile ? 0.45 : 0.42), 540) * (1 - progress * 0.35);
+  const spreadY =
+    Math.min(height * (isMobile ? 0.18 : isTablet ? 0.21 : 0.25), 210) *
+    (1 - progress * 0.35);
 
   const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
 
@@ -495,21 +502,21 @@ export default function HeroSequence() {
     >
       <motion.div
         style={{ opacity: stageOpacity, filter: stageBlur }}
-        className="sticky top-0 flex h-[100dvh] w-full flex-col items-center justify-start overflow-hidden bg-[#f5f5f7] pt-14 will-change-[opacity,filter] md:pt-16"
+        className="sticky top-0 flex h-[100dvh] w-full flex-col items-center justify-start overflow-hidden bg-[#f5f5f7] pt-3 will-change-[opacity,filter] sm:pt-4 lg:pt-6"
       >
         {/* Apple-style Centered Header */}
         <motion.div
           style={{ opacity: headerOpacity, y: headerY }}
-          className="relative z-20 mx-auto max-w-[780px] px-6 pt-2 text-center md:pt-7"
+          className="relative z-20 mx-auto max-w-[780px] px-6 pt-3 text-center sm:pt-4 lg:pt-5"
         >
           <h1 className="font-sans text-[36px] font-semibold leading-[1.06] tracking-[-0.03em] text-[#1d1d1f] sm:text-[48px] md:text-[60px]">
             Songxia Putih Bulan
           </h1>
-          <p className="mx-auto mt-2.5 max-w-[540px] font-sans text-[16px] font-normal leading-[1.4] text-[#1d1d1f]/85 md:text-[21px]">
+          <p className="mx-auto mt-2 max-w-[540px] font-sans text-[16px] font-normal leading-[1.4] text-[#1d1d1f]/85 md:mt-2.5 md:text-[21px]">
             Peredam kebisingan mekanis dan kain arang matte, terbaik di ruang duduk.
           </p>
 
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-3 md:mt-5">
             <a
               href="#katalog"
               className="rounded-full bg-[#0071e3] px-5 py-2 text-[14px] font-normal text-white transition-colors duration-300 hover:bg-[#0077ed]"

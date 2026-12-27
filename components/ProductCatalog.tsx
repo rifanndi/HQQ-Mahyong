@@ -185,12 +185,102 @@ export default function ProductCatalog() {
   const [glassdoorVariant, setGlassdoorVariant] =
     useState<CatalogVariant | null>(null);
   const [galleryIdx, setGalleryIdx] = useState(0);
+  const [sheetSnap, setSheetSnap] = useState<"peek" | "expanded">("peek");
+  const [dragOffset, setDragOffset] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const dragStartYRef = useRef<number | null>(null);
+  const dragStartTimeRef = useRef<number>(0);
+  const dragSourceRef = useRef<"handle" | "content" | null>(null);
+
   const prefersReduced = useReducedMotion();
   const { addItem } = useCart();
 
   const openGlassdoor = (variant: CatalogVariant) => {
     setGalleryIdx(0);
+    setSheetSnap("peek");
+    setDragOffset(0);
     setGlassdoorVariant(variant);
+  };
+
+  const closeSheet = () => {
+    setDragOffset(0);
+    setIsDragging(false);
+    setGlassdoorVariant(null);
+  };
+
+  useEffect(() => {
+    if (!glassdoorVariant) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeSheet();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [glassdoorVariant]);
+
+  const handleDragStart = (clientY: number, source: "handle" | "content") => {
+    dragStartYRef.current = clientY;
+    dragStartTimeRef.current = performance.now();
+    dragSourceRef.current = source;
+    if (source === "handle") {
+      setIsDragging(true);
+    }
+  };
+
+  const handleDragMove = (clientY: number) => {
+    if (dragStartYRef.current === null) return;
+    const delta = clientY - dragStartYRef.current;
+
+    if (dragSourceRef.current === "content") {
+      const el = scrollRef.current;
+      const atTop = !el || el.scrollTop <= 1;
+      // Only take over drag from content when at scroll top and pulling down,
+      // or when in peek mode and pulling up to expand
+      if (atTop && delta > 6) {
+        setIsDragging(true);
+        setDragOffset(delta);
+      } else if (sheetSnap === "peek" && delta < -12) {
+        setIsDragging(true);
+        setDragOffset(delta * 0.45);
+      }
+      return;
+    }
+
+    // Handle drag: allow upward pull with slight resistance when already expanded
+    if (sheetSnap === "expanded" && delta < 0) {
+      setDragOffset(delta * 0.25);
+    } else {
+      setDragOffset(delta);
+    }
+  };
+
+  const handleDragEnd = () => {
+    if (dragStartYRef.current === null) return;
+    const elapsed = Math.max(1, performance.now() - dragStartTimeRef.current);
+    const velocity = dragOffset / elapsed; // px per ms
+
+    if (isDragging) {
+      if (dragOffset < -55 || velocity < -0.45) {
+        setSheetSnap("expanded");
+      } else if (dragOffset > 110 || velocity > 0.55) {
+        if (sheetSnap === "expanded" && dragOffset < 220 && velocity < 0.9) {
+          setSheetSnap("peek");
+        } else {
+          closeSheet();
+        }
+      }
+    }
+
+    dragStartYRef.current = null;
+    dragSourceRef.current = null;
+    setIsDragging(false);
+    setDragOffset(0);
   };
 
   return (
@@ -281,147 +371,199 @@ export default function ProductCatalog() {
         })}
       </div>
 
-      {/* Frosted Glassdoor Product Detail & Gallery Modal */}
+      {/* iOS Liquid Glass White Frosted Product Detail Bottom Sheet */}
       <AnimatePresence>
         {glassdoorVariant && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-8"
+            className="fixed inset-0 z-50 flex items-end justify-center"
             role="dialog"
             aria-modal="true"
             aria-label={`Detail ${glassdoorVariant.name}`}
           >
+            {/* Backdrop Scrim */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: prefersReduced ? 0 : 0.35, ease: EASE }}
-              onClick={() => setGlassdoorVariant(null)}
-              className="fixed inset-0 bg-black/60 backdrop-blur-sm"
+              transition={{ duration: prefersReduced ? 0 : 0.28, ease: EASE }}
+              onClick={closeSheet}
+              className="fixed inset-0 bg-black/35 backdrop-blur-[2px]"
             />
 
+            {/* Draggable White Frosted Glass Sheet */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.96, y: 16 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 16 }}
-              transition={{ duration: prefersReduced ? 0 : 0.45, ease: EASE }}
-              className="liquid-glass relative z-10 max-h-[90vh] w-full max-w-[940px] overflow-y-auto overflow-x-hidden rounded-3xl text-white"
+              initial={{ y: "100%" }}
+              animate={{
+                y: isDragging ? Math.max(-24, dragOffset) : 0,
+                height: sheetSnap === "expanded" ? "92dvh" : "60dvh",
+              }}
+              exit={{ y: "100%" }}
+              transition={
+                isDragging
+                  ? { duration: 0 }
+                  : prefersReduced
+                  ? { duration: 0 }
+                  : { type: "spring", stiffness: 340, damping: 34, mass: 0.85 }
+              }
+              onPointerMove={(e) => handleDragMove(e.clientY)}
+              onPointerUp={handleDragEnd}
+              onPointerCancel={handleDragEnd}
+              className="liquid-glass-sheet relative z-10 flex max-h-[94dvh] w-full max-w-[920px] flex-col overflow-hidden rounded-t-[28px] text-[#111111] md:rounded-t-[32px]"
             >
-              {!prefersReduced && (
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 z-30 overflow-hidden"
-                >
-                  <motion.div
-                    initial={{ x: "0%" }}
-                    animate={{ x: "-102%" }}
-                    transition={{ duration: 0.7, ease: EASE }}
-                    className="absolute inset-y-0 left-0 w-1/2 border-r border-white/15 bg-[#1c1c1e]/90 backdrop-blur-md"
-                  />
-                  <motion.div
-                    initial={{ x: "0%" }}
-                    animate={{ x: "102%" }}
-                    transition={{ duration: 0.7, ease: EASE }}
-                    className="absolute inset-y-0 right-0 w-1/2 border-l border-white/15 bg-[#1c1c1e]/90 backdrop-blur-md"
-                  />
-                </div>
-              )}
-
-              <div className="flex items-center justify-between border-b border-white/10 px-6 py-4 md:px-8">
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#2997ff]">
-                    Detail &amp; Galeri
-                  </p>
-                  <h3 className="mt-0.5 font-sans text-[22px] font-semibold text-white">
-                    {glassdoorVariant.name}
-                  </h3>
-                </div>
+              {/* Drag Handle & Sticky Sheet Header */}
+              <div
+                onPointerDown={(e) => handleDragStart(e.clientY, "handle")}
+                className="shrink-0 cursor-grab touch-none select-none border-b border-black/[0.08] px-5 pb-3.5 pt-2.5 active:cursor-grabbing md:px-8"
+              >
                 <button
                   type="button"
-                  onClick={() => setGlassdoorVariant(null)}
-                  aria-label="Tutup detail produk"
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 text-[14px] text-white/75 transition-colors hover:border-[#2997ff] hover:text-[#2997ff]"
+                  onClick={() =>
+                    setSheetSnap((s) => (s === "peek" ? "expanded" : "peek"))
+                  }
+                  aria-label={
+                    sheetSnap === "peek"
+                      ? "Perluas panel detail produk"
+                      : "Kecilkan panel detail produk"
+                  }
+                  className="mx-auto mb-3 flex w-full items-center justify-center py-1"
                 >
-                  ✕
+                  <span className="h-1.5 w-10 rounded-full bg-black/20 transition-colors hover:bg-black/35" />
                 </button>
-              </div>
 
-              <div className="grid grid-cols-1 gap-8 p-6 md:grid-cols-12 md:p-8">
-                <div className="min-w-0 space-y-4 md:col-span-7">
-                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-white/10 bg-black">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={glassdoorVariant.gallery[galleryIdx]}
-                      alt={`${glassdoorVariant.name} galeri ${galleryIdx + 1}`}
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-                  <div className="flex flex-wrap gap-3">
-                    {glassdoorVariant.gallery.map((src, i) => (
-                      <button
-                        key={src}
-                        type="button"
-                        onClick={() => setGalleryIdx(i)}
-                        className={`h-16 w-20 shrink-0 overflow-hidden rounded-xl border transition-colors ${
-                          galleryIdx === i
-                            ? "border-[#0071e3]"
-                            : "border-white/15 opacity-55 hover:opacity-90"
-                        }`}
-                      >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={src}
-                          alt={`Thumbnail ${i + 1}`}
-                          className="h-full w-full object-cover"
-                        />
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="flex flex-col justify-between md:col-span-5">
+                <div className="flex items-start justify-between gap-4">
                   <div>
-                    <p className="font-sans text-[24px] font-semibold tabular-nums text-white">
-                      {formatIDR(glassdoorVariant.price)}
-                    </p>
-                    <p className="mt-3 text-[14px] leading-[1.65] text-white/70">
-                      {glassdoorVariant.summary}
-                    </p>
-
-                    <div className="mt-6 border-t border-white/10 text-[13px]">
-                      <div className="flex justify-between border-b border-white/10 py-2.5">
-                        <span className="text-white/50">Dimensi Terbuka</span>
-                        <span className="tabular-nums text-white/95">
-                          {glassdoorVariant.dimensionsOpen}
-                        </span>
-                      </div>
-                      <div className="flex justify-between border-b border-white/10 py-2.5">
-                        <span className="text-white/50">Dimensi Lipat</span>
-                        <span className="tabular-nums text-white/95">
-                          {glassdoorVariant.dimensionsFolded}
-                        </span>
-                      </div>
-                      <div className="flex justify-between border-b border-white/10 py-2.5">
-                        <span className="text-white/50">Material</span>
-                        <span className="text-right text-white/95">
-                          {glassdoorVariant.material}
-                        </span>
-                      </div>
-                      <div className="flex justify-between border-b border-white/10 py-2.5">
-                        <span className="text-white/50">Siklus</span>
-                        <span className="tabular-nums text-white/95">
-                          {glassdoorVariant.cycle} · {glassdoorVariant.noise}
-                        </span>
-                      </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-full bg-[#5c4033]/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#5c4033]">
+                        {glassdoorVariant.badge}
+                      </span>
+                      <span className="text-[11px] font-medium text-[#6e6e73]">
+                        {glassdoorVariant.variant}
+                      </span>
                     </div>
+                    <h3 className="mt-1 font-sans text-[21px] font-semibold tracking-[-0.02em] text-[#111111] md:text-[25px]">
+                      {glassdoorVariant.name}
+                    </h3>
                   </div>
 
                   <button
                     type="button"
+                    onClick={closeSheet}
+                    onPointerDown={(e) => e.stopPropagation()}
+                    aria-label="Tutup detail produk"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-black/10 bg-black/[0.05] text-[14px] text-[#111111]/75 transition-colors hover:bg-black/10 hover:text-[#111111]"
+                  >
+                    ✕
+                  </button>
+                </div>
+              </div>
+
+              {/* Scrollable Sheet Body with Scroll Hand-off */}
+              <div
+                ref={scrollRef}
+                onTouchStart={(e) =>
+                  handleDragStart(e.touches[0].clientY, "content")
+                }
+                onTouchMove={(e) => handleDragMove(e.touches[0].clientY)}
+                onTouchEnd={handleDragEnd}
+                className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 md:px-8 md:py-6"
+              >
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:gap-8">
+                  <div className="min-w-0 space-y-3 md:col-span-7">
+                    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-black/[0.08] bg-black/5">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={glassdoorVariant.gallery[galleryIdx]}
+                        alt={`${glassdoorVariant.name} galeri ${galleryIdx + 1}`}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                    <div className="flex flex-wrap gap-2.5">
+                      {glassdoorVariant.gallery.map((src, i) => (
+                        <button
+                          key={src}
+                          type="button"
+                          onClick={() => setGalleryIdx(i)}
+                          className={`h-14 w-18 shrink-0 overflow-hidden rounded-xl border-2 transition-all ${
+                            galleryIdx === i
+                              ? "border-[#1d1d1f] shadow-sm"
+                              : "border-transparent opacity-60 hover:opacity-95"
+                          }`}
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={src}
+                            alt={`Thumbnail ${i + 1}`}
+                            className="h-full w-20 object-cover"
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col justify-between md:col-span-5">
+                    <div>
+                      <p className="font-sans text-[24px] font-semibold tabular-nums text-[#111111]">
+                        {formatIDR(glassdoorVariant.price)}
+                      </p>
+                      <p className="mt-2.5 text-[14px] leading-[1.6] text-[#404040]">
+                        {glassdoorVariant.summary}
+                      </p>
+
+                      <div className="mt-5 border-t border-black/[0.08] text-[13px]">
+                        <div className="flex justify-between gap-4 border-b border-black/[0.08] py-2.5">
+                          <span className="text-[#6e6e73]">Dimensi Terbuka</span>
+                          <span className="text-right font-medium tabular-nums text-[#111111]">
+                            {glassdoorVariant.dimensionsOpen}
+                          </span>
+                        </div>
+                        <div className="flex justify-between gap-4 border-b border-black/[0.08] py-2.5">
+                          <span className="text-[#6e6e73]">Dimensi Lipat</span>
+                          <span className="text-right font-medium tabular-nums text-[#111111]">
+                            {glassdoorVariant.dimensionsFolded}
+                          </span>
+                        </div>
+                        <div className="flex justify-between gap-4 border-b border-black/[0.08] py-2.5">
+                          <span className="text-[#6e6e73]">Material</span>
+                          <span className="text-right font-medium text-[#111111]">
+                            {glassdoorVariant.material}
+                          </span>
+                        </div>
+                        <div className="flex justify-between gap-4 border-b border-black/[0.08] py-2.5">
+                          <span className="text-[#6e6e73]">Permukaan</span>
+                          <span className="text-right font-medium text-[#111111]">
+                            {glassdoorVariant.surface}
+                          </span>
+                        </div>
+                        <div className="flex justify-between gap-4 border-b border-black/[0.08] py-2.5">
+                          <span className="text-[#6e6e73]">Siklus</span>
+                          <span className="text-right font-medium tabular-nums text-[#111111]">
+                            {glassdoorVariant.cycle} · {glassdoorVariant.noise}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Sticky Bottom CTA with Safe-Area Support */}
+              <div className="shrink-0 border-t border-black/[0.08] bg-white/50 px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-md md:px-8">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="hidden sm:block">
+                    <p className="text-[11px] uppercase tracking-[0.1em] text-[#6e6e73]">
+                      Harga Unit
+                    </p>
+                    <p className="text-[16px] font-semibold tabular-nums text-[#111111]">
+                      {formatIDR(glassdoorVariant.price)}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
                     onClick={() => {
                       addItem(glassdoorVariant);
-                      setGlassdoorVariant(null);
+                      closeSheet();
                     }}
-                    className="mt-8 w-full rounded-full bg-[#0071e3] py-3.5 text-[13px] font-medium text-white transition-colors duration-300 hover:bg-[#0077ed]"
+                    className="w-full rounded-full bg-[#1d1d1f] px-6 py-3.5 text-[13px] font-medium text-white shadow-sm transition-colors duration-200 hover:bg-[#333336] sm:w-auto sm:min-w-[220px]"
                   >
                     Tambah ke Keranjang
                   </button>
