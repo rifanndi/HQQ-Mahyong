@@ -29,23 +29,23 @@ export default function AboutHQQ() {
       className="scroll-mt-14 bg-white px-6 py-12 text-[#1d1d1f] md:px-12 md:py-16 lg:px-16"
     >
       <div className="mx-auto max-w-[1280px]">
-        <div className="grid grid-cols-1 gap-12 md:grid-cols-12 md:gap-16">
+        <div className="mx-auto flex max-w-[780px] flex-col items-center gap-8 text-center">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.25 }}
             transition={{ duration: 0.9, ease: EASE }}
-            className="flex flex-col justify-between md:col-span-5"
+            className="flex flex-col items-center"
           >
             <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#0071e3]">
               Tentang Kami
             </p>
-            <div className="my-auto pt-4">
+            <div className="pt-5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/images/hqq-logo.png"
                 alt="Logo HQQ 华麒乾"
-                className="h-auto w-full max-w-[280px] object-contain mix-blend-multiply md:max-w-[340px]"
+                className="mx-auto h-auto w-full max-w-[240px] object-contain mix-blend-multiply md:max-w-[300px]"
               />
             </div>
           </motion.div>
@@ -55,13 +55,13 @@ export default function AboutHQQ() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.9, delay: 0.08, ease: EASE }}
-            className="space-y-5 text-[16px] leading-[1.75] text-[#424245] md:col-span-7 md:pt-4"
+            className="space-y-5 text-center text-[16px] leading-[1.75] text-[#424245]"
           >
-            <p className="font-sans text-[22px] font-semibold leading-[1.35] tracking-tight text-[#1d1d1f] md:text-[26px]">
+            <p className="text-center font-sans text-[22px] font-semibold leading-[1.35] tracking-tight text-[#1d1d1f] md:text-[26px]">
               Kami percaya meja mahjong tidak harus disembunyikan di ruang
               terpisah.
             </p>
-            <p>
+            <p className="text-justify">
               HQQ lahir dari satu pertanyaan sederhana: mengapa sebuah benda
               yang menyatukan keluarga dan sahabat selama berjam-jam sering
               dirancang seperti perangkat plastik yang bising dan mencolok?
@@ -69,7 +69,7 @@ export default function AboutHQQ() {
               otomatis sebagai objek arsitektural yang tenang di tengah ruang
               tamu modern.
             </p>
-            <p>
+            <p className="text-justify">
               Setiap keputusan—dari warna kain abu-abu arang tanpa pantulan,
               pilihan ubin putih gading berpunggung abu-abu es, hingga garis
               halus di tengah panel—diarahkan agar teknologi bekerja di balik

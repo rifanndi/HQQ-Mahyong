@@ -286,7 +286,7 @@ export default function ProductCatalog() {
   return (
     <section
       id="katalog"
-      className="relative scroll-mt-14 overflow-hidden bg-[#fbfbfd] px-3 pb-10 pt-3 md:px-4 md:pb-14 md:pt-4"
+      className="relative scroll-mt-14 overflow-hidden bg-[#fbfbfd] px-3 pb-16 pt-3 md:px-4 md:pb-20 md:pt-4"
       aria-label="Katalog Produk Songxia"
     >
       {/* Subtle ambient light orbs so iOS 26 Liquid Glass cards refract depth */}
@@ -294,12 +294,12 @@ export default function ProductCatalog() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
-        <div className="absolute -left-24 top-10 h-96 w-96 rounded-full bg-[#d6c7b2]/35 blur-[120px]" />
-        <div className="absolute right-0 top-1/3 h-[420px] w-[420px] rounded-full bg-[#bfd4ea]/35 blur-[130px]" />
-        <div className="absolute bottom-24 left-1/3 h-80 w-80 rounded-full bg-[#2c2c30]/10 blur-[120px]" />
-        {/* Smooth top & bottom fade into #fbfbfd so there is no hard seam */}
-        <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#fbfbfd] to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#fbfbfd] via-[#fbfbfd]/80 to-transparent" />
+        <div className="absolute -left-24 top-10 h-96 w-96 rounded-full bg-[#d6c7b2]/25 blur-[140px]" />
+        <div className="absolute right-0 top-1/3 h-[420px] w-[420px] rounded-full bg-[#bfd4ea]/25 blur-[140px]" />
+        <div className="absolute bottom-28 left-1/3 h-80 w-80 rounded-full bg-[#2c2c30]/[0.06] blur-[140px]" />
+        {/* Smooth top & bottom fade into adjacent sections so there is no hard seam */}
+        <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#fbfbfd] to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#f5f5f7] via-[#f5f5f7]/75 to-transparent" />
       </div>
 
       {/* Apple-style 2-Column Bento Promo Grid with iOS 26 Liquid Glass */}
@@ -319,8 +319,8 @@ export default function ProductCatalog() {
               }}
               className={`relative flex flex-col justify-between overflow-hidden rounded-[26px] pt-10 text-center transition-transform duration-500 md:pt-12 ${
                 isDark
-                  ? "liquid-glass bg-[#0e0e10]/85 text-white"
-                  : "liquid-glass-light !border !border-[#d2d2d7]/90 text-[#1d1d1f]"
+                  ? "liquid-glass bg-[#0e0e10]/85 text-white !shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_10px_28px_rgba(0,0,0,0.14)]"
+                  : "liquid-glass-light !border !border-[#d2d2d7]/90 text-[#1d1d1f] !shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_8px_24px_rgba(0,0,0,0.04)]"
               }`}
             >
               {/* Specular top glass sheen */}
