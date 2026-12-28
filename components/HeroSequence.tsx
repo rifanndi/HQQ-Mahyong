@@ -34,44 +34,58 @@ type DieFaceValues = {
 };
 
 type DieThemeConfig = {
-  shadow: string;
-  topLight: string;
-  topMid: string;
-  topDark: string;
-  leftLight: string;
-  leftDark: string;
-  rightLight: string;
-  rightDark: string;
+  shadowRgb: string;
+  baseRgb: [number, number, number];
+  highlightRgb: [number, number, number];
+  deepRgb: [number, number, number];
   pipRecess: string;
   pipFill: string;
 };
 
 const DIE_THEMES: Record<DiePalette, DieThemeConfig> = {
   crimson: {
-    shadow: "rgba(70, 12, 10, 0.16)",
-    topLight: "rgba(232, 74, 62, 0.96)",
-    topMid: "rgba(204, 38, 30, 0.94)",
-    topDark: "rgba(164, 22, 20, 0.96)",
-    leftLight: "rgba(184, 28, 24, 0.96)",
-    leftDark: "rgba(112, 12, 12, 0.98)",
-    rightLight: "rgba(154, 20, 18, 0.96)",
-    rightDark: "rgba(86, 10, 10, 0.98)",
-    pipRecess: "rgba(72, 8, 8, 0.34)",
-    pipFill: "rgba(252, 250, 247, 0.98)",
+    shadowRgb: "52, 14, 12",
+    baseRgb: [194, 44, 36],
+    highlightRgb: [232, 92, 78],
+    deepRgb: [108, 18, 16],
+    pipRecess: "rgba(64, 10, 9, 0.3)",
+    pipFill: "rgba(252, 250, 247, 0.97)",
   },
   sapphire: {
-    shadow: "rgba(12, 30, 66, 0.16)",
-    topLight: "rgba(68, 138, 232, 0.96)",
-    topMid: "rgba(34, 96, 198, 0.94)",
-    topDark: "rgba(20, 64, 152, 0.96)",
-    leftLight: "rgba(28, 80, 178, 0.96)",
-    leftDark: "rgba(12, 36, 94, 0.98)",
-    rightLight: "rgba(22, 64, 150, 0.96)",
-    rightDark: "rgba(10, 28, 72, 0.98)",
-    pipRecess: "rgba(8, 24, 62, 0.34)",
-    pipFill: "rgba(250, 252, 255, 0.98)",
+    shadowRgb: "14, 28, 58",
+    baseRgb: [40, 96, 186],
+    highlightRgb: [94, 152, 230],
+    deepRgb: [18, 42, 96],
+    pipRecess: "rgba(10, 24, 58, 0.3)",
+    pipFill: "rgba(250, 252, 255, 0.97)",
   },
 };
+
+function mixRgb(
+  a: [number, number, number],
+  b: [number, number, number],
+  t: number
+): [number, number, number] {
+  const k = Math.max(0, Math.min(1, t));
+  return [
+    Math.round(a[0] + (b[0] - a[0]) * k),
+    Math.round(a[1] + (b[1] - a[1]) * k),
+    Math.round(a[2] + (b[2] - a[2]) * k),
+  ];
+}
+
+function rgba(rgb: [number, number, number], alpha: number): string {
+  return `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha})`;
+}
+
+function normalizeVec3(v: Vec3): Vec3 {
+  const len = Math.hypot(v[0], v[1], v[2]) || 1;
+  return [v[0] / len, v[1] / len, v[2] / len];
+}
+
+function dotVec3(a: Vec3, b: Vec3): number {
+  return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
 
 // 10 Kartu Mahjong 3D (5 kiri, 5 kanan) yang melayang dan berputar halus
 const HERO_TILES: FloatingTileSpec[] = [
@@ -396,7 +410,7 @@ function draw3DMahjongTile(
   ctx.restore();
 }
 
-// Dadu 3D Kubus Tumpul Halus (tanpa garis kotak/wireframe & tanpa specular yang ikut berputar)
+// Dadu 3D Kubus Tumpul dengan diffuse shading & shadow yang menyatu halus
 function draw3DRoundedCubeDie(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -407,10 +421,12 @@ function draw3DRoundedCubeDie(
   rotZ: number,
   faceValues: DieFaceValues,
   palette: DiePalette,
-  noisePattern: CanvasPattern | null
+  noisePattern: CanvasPattern | null,
+  bobOffset = 0
 ) {
   const theme = DIE_THEMES[palette];
-  const halfScale = size * 0.45;
+  const halfScale = size * 0.43;
+  const keyLightDir = normalizeVec3([-0.45, -0.68, 0.58]);
 
   const rawVerts: Vec3[] = [
     [-1, -1, -1],
@@ -433,7 +449,6 @@ function draw3DRoundedCubeDie(
     uAxis: Vec3;
     vAxis: Vec3;
     value: number;
-    tone: "top" | "left" | "right";
   };
 
   const faces: FaceDef[] = [
@@ -444,7 +459,6 @@ function draw3DRoundedCubeDie(
       uAxis: [1, 0, 0],
       vAxis: [0, 0, 1],
       value: faceValues.top,
-      tone: "top",
     },
     {
       name: "bottom",
@@ -453,7 +467,6 @@ function draw3DRoundedCubeDie(
       uAxis: [1, 0, 0],
       vAxis: [0, 0, -1],
       value: faceValues.bottom,
-      tone: "right",
     },
     {
       name: "front",
@@ -462,7 +475,6 @@ function draw3DRoundedCubeDie(
       uAxis: [1, 0, 0],
       vAxis: [0, 1, 0],
       value: faceValues.front,
-      tone: "left",
     },
     {
       name: "back",
@@ -471,7 +483,6 @@ function draw3DRoundedCubeDie(
       uAxis: [-1, 0, 0],
       vAxis: [0, 1, 0],
       value: faceValues.back,
-      tone: "right",
     },
     {
       name: "right",
@@ -480,7 +491,6 @@ function draw3DRoundedCubeDie(
       uAxis: [0, 0, -1],
       vAxis: [0, 1, 0],
       value: faceValues.right,
-      tone: "right",
     },
     {
       name: "left",
@@ -489,34 +499,49 @@ function draw3DRoundedCubeDie(
       uAxis: [0, 0, 1],
       vAxis: [0, 1, 0],
       value: faceValues.left,
-      tone: "left",
     },
   ];
 
   const visibleFaces = faces
     .map((f) => {
-      const nRot = rotate3D(f.normal, rotX, rotY, rotZ);
+      const nRot = normalizeVec3(rotate3D(f.normal, rotX, rotY, rotZ));
       const centerZ =
         f.indices.reduce((acc, idx) => acc + rotVerts[idx][2], 0) / 4;
-      return { ...f, nRot, centerZ };
+      const ndotl = dotVec3(nRot, keyLightDir);
+      // Remap halus dari [-1..1] ke [0..1] agar sisi belakang/bawah tetap terbaca lembut
+      const lightFactor = Math.pow(Math.max(0, (ndotl + 0.55) / 1.55), 0.85);
+      return { ...f, nRot, centerZ, lightFactor };
     })
-    .filter((f) => f.nRot[2] > 0.02)
+    .filter((f) => f.nRot[2] > 0.04)
     .sort((a, b) => a.centerZ - b.centerZ);
 
   ctx.save();
   ctx.translate(x, y);
 
-  // 1. Shadow lembut di bawah dadu (tetap statis di posisi bawah)
+  // 1. Soft ground shadow yang mengikuti jarak melayang dadu secara halus
+  const liftRatio = Math.max(0, Math.min(1, 0.5 - bobOffset / (size * 0.4)));
+  const shadowScale = 0.84 + liftRatio * 0.22;
+  const shadowAlpha = 0.11 + liftRatio * 0.07;
+
   ctx.save();
-  ctx.fillStyle = theme.shadow;
-  ctx.filter = `blur(${Math.max(5, Math.round(size * 0.16))}px)`;
+  ctx.globalAlpha = shadowAlpha;
+  ctx.fillStyle = `rgb(${theme.shadowRgb})`;
+  ctx.filter = `blur(${Math.max(7, Math.round(size * 0.25))}px)`;
   ctx.beginPath();
-  ctx.ellipse(0, size * 0.45, size * 0.42, size * 0.15, 0, 0, Math.PI * 2);
+  ctx.ellipse(
+    0,
+    size * 0.58 - bobOffset * 0.25,
+    size * 0.42 * shadowScale,
+    size * 0.12 * shadowScale,
+    0,
+    0,
+    Math.PI * 2
+  );
   ctx.fill();
   ctx.restore();
 
-  // 2. Gambar sisi dadu dengan sudut tumpul halus (tanpa wireframe/garis kotak)
-  const bevelWidth = size * 0.21;
+  // 2. Bevel & diffuse shading per sisi (transisi halus tanpa garis potong)
+  const bevelWidth = size * 0.24;
 
   for (const face of visibleFaces) {
     const pts = face.indices.map((i) => projVerts[i]);
@@ -525,18 +550,13 @@ function draw3DRoundedCubeDie(
     const minY = Math.min(...pts.map((p) => p.y));
     const maxY = Math.max(...pts.map((p) => p.y));
 
+    const toneLight = mixRgb(theme.baseRgb, theme.highlightRgb, face.lightFactor);
+    const toneDark = mixRgb(theme.deepRgb, theme.baseRgb, face.lightFactor * 0.85);
+    const faceAlpha = Math.max(0.75, Math.min(0.99, 0.78 + face.nRot[2] * 0.21));
+
     const grad = ctx.createLinearGradient(minX, minY, maxX, maxY);
-    if (face.tone === "top") {
-      grad.addColorStop(0, theme.topLight);
-      grad.addColorStop(0.55, theme.topMid);
-      grad.addColorStop(1, theme.topDark);
-    } else if (face.tone === "left") {
-      grad.addColorStop(0, theme.leftLight);
-      grad.addColorStop(1, theme.leftDark);
-    } else {
-      grad.addColorStop(0, theme.rightLight);
-      grad.addColorStop(1, theme.rightDark);
-    }
+    grad.addColorStop(0, rgba(toneLight, faceAlpha));
+    grad.addColorStop(1, rgba(toneDark, faceAlpha));
 
     ctx.save();
     ctx.lineJoin = "round";
@@ -549,7 +569,7 @@ function draw3DRoundedCubeDie(
     ctx.lineTo(pts[3].x, pts[3].y);
     ctx.closePath();
 
-    // Bantalan sudut tumpul halus pakai warna sisi yang sama (bukan garis terang)
+    // Bevel tumpul menyatu dengan warna sisi itu sendiri
     ctx.strokeStyle = grad;
     ctx.lineWidth = bevelWidth;
     ctx.stroke();
@@ -557,20 +577,37 @@ function draw3DRoundedCubeDie(
     ctx.fillStyle = grad;
     ctx.fill();
 
-    // Grain tipis agar tetap menyatu dengan kartu mahjong
+    // Ambient occlusion lembut di sisi yang menjauh dari cahaya utama
+    const shadeOverlay = ctx.createLinearGradient(minX, minY, maxX, maxY);
+    shadeOverlay.addColorStop(0, `rgba(255, 255, 255, ${(face.lightFactor * 0.1).toFixed(3)})`);
+    shadeOverlay.addColorStop(1, `rgba(0, 0, 0, ${((1 - face.lightFactor) * 0.18).toFixed(3)})`);
+
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = shadeOverlay;
+    ctx.fillRect(
+      minX - bevelWidth,
+      minY - bevelWidth,
+      maxX - minX + bevelWidth * 2,
+      maxY - minY + bevelWidth * 2
+    );
+
     if (noisePattern) {
-      ctx.save();
-      ctx.clip();
-      ctx.globalAlpha = 0.16;
+      ctx.globalAlpha = 0.1;
       ctx.fillStyle = noisePattern;
-      ctx.fillRect(-size, -size, size * 2, size * 2);
-      ctx.restore();
+      ctx.fillRect(
+        minX - bevelWidth,
+        minY - bevelWidth,
+        maxX - minX + bevelWidth * 2,
+        maxY - minY + bevelWidth * 2
+      );
     }
+    ctx.restore();
 
     // 3. Pips terproyeksi 3D
     const layout = getPipLayout(face.value);
-    const foreshorten = Math.max(0.35, face.nRot[2]);
-    const pipRadius = size * 0.072;
+    const foreshorten = Math.max(0.38, face.nRot[2]);
+    const pipRadius = size * 0.068;
 
     for (const [pu, pv] of layout) {
       const pos3D: Vec3 = [
@@ -589,7 +626,7 @@ function draw3DRoundedCubeDie(
 
       ctx.fillStyle = theme.pipRecess;
       ctx.beginPath();
-      ctx.arc(0, 0, pipRadius * 1.15, 0, Math.PI * 2);
+      ctx.arc(0, 0, pipRadius * 1.14, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = theme.pipFill;
@@ -603,23 +640,22 @@ function draw3DRoundedCubeDie(
     ctx.restore();
   }
 
-  // 4. Cahaya tetap di satu titik (atas-kiri dadu) — tidak ikut berputar
-  const fixedLightGrad = ctx.createRadialGradient(
-    -size * 0.24,
+  // 4. Wash cahaya global sangat lembut (tanpa hotspot keras)
+  const globalWash = ctx.createRadialGradient(
+    -size * 0.25,
     -size * 0.28,
-    size * 0.02,
-    -size * 0.14,
-    -size * 0.16,
-    size * 0.56
+    size * 0.08,
+    0,
+    0,
+    size * 0.85
   );
-  fixedLightGrad.addColorStop(0, "rgba(255, 255, 255, 0.22)");
-  fixedLightGrad.addColorStop(0.55, "rgba(255, 255, 255, 0.05)");
-  fixedLightGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
+  globalWash.addColorStop(0, "rgba(255, 255, 255, 0.09)");
+  globalWash.addColorStop(1, "rgba(255, 255, 255, 0)");
 
   ctx.save();
-  ctx.fillStyle = fixedLightGrad;
+  ctx.fillStyle = globalWash;
   ctx.beginPath();
-  ctx.arc(-size * 0.14, -size * 0.16, size * 0.56, 0, Math.PI * 2);
+  ctx.ellipse(0, 0, size * 0.65, size * 0.58, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 
@@ -698,8 +734,8 @@ function drawFloatingTiles(
     ctx.restore();
   }
 
-  // 2 Dadu 3D Kubus Tumpul Halus (1 merah, 1 biru)
-  const dieSize = baseW * 0.66;
+  // 2 Dadu 3D Kubus Tumpul (diturunkan agar tidak menutupi inti kartu mahjong)
+  const dieSize = baseW * 0.62;
   const dieSpecs: {
     dx: number;
     dy: number;
@@ -711,8 +747,8 @@ function drawFloatingTiles(
     faces: DieFaceValues;
   }[] = [
       {
-        dx: -dieSize * 0.74,
-        dy: baseH * 0.14,
+        dx: -dieSize * 0.96,
+        dy: baseH * 0.68,
         rotX: 0.62,
         rotY: -0.58,
         rotZ: -0.18,
@@ -721,8 +757,8 @@ function drawFloatingTiles(
         faces: { top: 6, front: 5, right: 3, bottom: 1, left: 4, back: 2 },
       },
       {
-        dx: dieSize * 0.74,
-        dy: baseH * 0.34,
+        dx: dieSize * 0.96,
+        dy: baseH * 0.78,
         rotX: 0.54,
         rotY: 0.64,
         rotZ: 0.22,
@@ -736,11 +772,11 @@ function drawFloatingTiles(
   const dieIntro = easeOutCubic(dieRaw);
 
   for (const d of dieSpecs) {
-    const bobY = Math.sin(idleTime * 1.45 + d.phase) * (dieSize * 0.22) * dieIntro;
-    const driftX = Math.cos(idleTime * 1.05 + d.phase) * (dieSize * 0.12) * dieIntro;
-    const oscX = Math.sin(idleTime * 1.1 + d.phase) * 0.14 * dieIntro;
-    const oscY = Math.cos(idleTime * 0.95 + d.phase) * 0.18 * dieIntro;
-    const oscZ = Math.sin(idleTime * 1.2 + d.phase) * 0.12 * dieIntro;
+    const bobY = Math.sin(idleTime * 1.2 + d.phase) * (dieSize * 0.13) * dieIntro;
+    const driftX = Math.cos(idleTime * 0.9 + d.phase) * (dieSize * 0.08) * dieIntro;
+    const oscX = Math.sin(idleTime * 0.95 + d.phase) * 0.08 * dieIntro;
+    const oscY = Math.cos(idleTime * 0.8 + d.phase) * 0.09 * dieIntro;
+    const oscZ = Math.sin(idleTime * 1.0 + d.phase) * 0.07 * dieIntro;
     const dieScale = 0.25 + 0.75 * dieIntro;
 
     ctx.save();
@@ -755,7 +791,8 @@ function drawFloatingTiles(
       d.rotZ + oscZ,
       d.faces,
       d.palette,
-      noisePattern
+      noisePattern,
+      bobY
     );
     ctx.restore();
   }
