@@ -315,22 +315,6 @@ export default function MahjongTilesShowcase() {
             Dari keluarga Naga, Angin, hingga Bambu, Karakter, dan Koin—setiap
             keping diukir presisi di atas komposit gading matte.
           </p>
-
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            <a
-              href="#katalog"
-              className="rounded-full bg-[#D4B16A] px-6 py-2.5 text-[13px] font-medium text-[#14110D] transition-colors duration-300 hover:bg-[#E5C687]"
-            >
-              Selengkapnya
-            </a>
-            <button
-              type="button"
-              onClick={() => setPaused((p) => !p)}
-              className="rounded-full border border-[#D4B16A] px-5 py-2.5 text-[13px] font-medium text-[#E5C687] transition-colors duration-300 hover:bg-[#D4B16A] hover:text-[#14110D]"
-            >
-              {paused ? "Putar Rotasi" : "Jeda Rotasi"}
-            </button>
-          </div>
         </motion.div>
 
         {/* Arched Rotating 3D Mahjong Tiles Fan Stage */}
