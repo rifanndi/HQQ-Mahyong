@@ -24,6 +24,15 @@ type DiePalette = "crimson" | "sapphire";
 
 type Vec3 = [number, number, number];
 
+type DieFaceValues = {
+  top: 1 | 2 | 3 | 4 | 5 | 6;
+  front: 1 | 2 | 3 | 4 | 5 | 6;
+  right: 1 | 2 | 3 | 4 | 5 | 6;
+  bottom: 1 | 2 | 3 | 4 | 5 | 6;
+  left: 1 | 2 | 3 | 4 | 5 | 6;
+  back: 1 | 2 | 3 | 4 | 5 | 6;
+};
+
 type DieThemeConfig = {
   shadow: string;
   topLight: string;
@@ -396,14 +405,7 @@ function draw3DRoundedCubeDie(
   rotX: number,
   rotY: number,
   rotZ: number,
-  faceValues: {
-    top: 1 | 5 | 6;
-    front: 2 | 3 | 5;
-    right: 2 | 3 | 4;
-    bottom: 1 | 2 | 6;
-    left: 2 | 4 | 5;
-    back: 1 | 2 | 3 | 4 | 5 | 6;
-  },
+  faceValues: DieFaceValues,
   palette: DiePalette,
   noisePattern: CanvasPattern | null
 ) {
@@ -425,7 +427,7 @@ function draw3DRoundedCubeDie(
   const projVerts = rotVerts.map((v) => project3D(v, halfScale));
 
   type FaceDef = {
-    name: keyof typeof faceValues;
+    name: keyof DieFaceValues;
     indices: [number, number, number, number];
     normal: Vec3;
     uAxis: Vec3;
@@ -706,14 +708,7 @@ function drawFloatingTiles(
     rotZ: number;
     phase: number;
     palette: DiePalette;
-    faces: {
-      top: 1 | 5 | 6;
-      front: 2 | 3 | 5;
-      right: 2 | 3 | 4;
-      bottom: 1 | 2 | 6;
-      left: 2 | 4 | 5;
-      back: 1 | 2 | 3 | 4 | 5 | 6;
-    };
+    faces: DieFaceValues;
   }[] = [
       {
         dx: -dieSize * 0.74,
@@ -733,7 +728,7 @@ function drawFloatingTiles(
         rotZ: 0.22,
         phase: 2.1,
         palette: "sapphire",
-        faces: { top: 1, front: 4, right: 2, bottom: 6, left: 3, back: 5 },
+        faces: { top: 1, front: 3, right: 2, bottom: 6, left: 4, back: 5 },
       },
     ];
 
