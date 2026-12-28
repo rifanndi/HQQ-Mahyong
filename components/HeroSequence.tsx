@@ -826,4 +826,129 @@ export default function HeroSequence() {
   }, [scrollYProgress]);
 
   useEffect(() => {
-    const canvas
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+
+    const noisePattern = createMatteNoisePattern(ctx);
+
+    let width = 0;
+    let height = 0;
+    let rafId = 0;
+    let idleTime = 0;
+    const mountStart = performance.now();
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      width = Math.max(1, rect.width);
+      height = Math.max(1, rect.height);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+    };
+
+    resize();
+    window.addEventListener("resize", resize);
+
+    const tick = () => {
+      const target = targetProgressRef.current;
+      const current = currentProgressRef.current;
+      currentProgressRef.current = current + (target - current) * 0.1;
+
+      if (!pausedRef.current && !prefersReduced) {
+        idleTime += 0.016;
+      }
+
+      const introElapsed = prefersReduced
+        ? 2
+        : (performance.now() - mountStart) / 1000;
+
+      drawFloatingTiles(
+        ctx,
+        width,
+        height,
+        prefersReduced ? 0.1 : currentProgressRef.current,
+        idleTime,
+        introElapsed,
+        noisePattern
+      );
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", resize);
+    };
+  }, [prefersReduced]);
+
+  return (
+    <section
+      id="top"
+      ref={sectionRef}
+      className="relative z-10 -mb-[100dvh] h-[210vh] w-full bg-[#f5f5f7]"
+      aria-label="Songxia Putih Bulan Hero"
+    >
+      <motion.div
+        style={{ opacity: stageOpacity, filter: stageBlur }}
+        className="sticky top-0 flex h-[100dvh] w-full flex-col items-center justify-start overflow-hidden bg-[#f5f5f7] pt-3 will-change-[opacity,filter] sm:pt-4 lg:pt-6"
+      >
+        {/* Apple-style Centered Header */}
+        <motion.div
+          style={{ opacity: headerOpacity, y: headerY }}
+          className="relative z-20 mx-auto max-w-[780px] px-6 pt-[128px] text-center sm:pt-[142px] lg:pt-[98px]"
+        >
+          <h1 className="font-sans text-[36px] font-semibold leading-[1.06] tracking-[-0.03em] text-[#1d1d1f] sm:text-[48px] md:text-[60px]">
+            Songxia Putih Bulan
+          </h1>
+          <p className="mx-auto mt-2 max-w-[540px] font-sans text-[16px] font-normal leading-[1.4] text-[#1d1d1f]/85 md:mt-2.5 md:text-[21px]">
+            Peredam kebisingan mekanis dan kain arang matte, terbaik di ruang duduk.
+          </p>
+
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-3 md:mt-5">
+            <a
+              href="#konsultasi"
+              className="rounded-full border border-[#1C1B19] bg-[#1C1B19] px-5 py-2 text-[14px] font-medium text-white transition-colors duration-300 hover:border-[#32302C] hover:bg-[#32302C]"
+            >
+              Konsultasi
+            </a>
+
+            <a
+              href="#reservasi"
+              className="rounded-full border border-[#D4B16A] bg-[#D4B16A] px-5 py-2 text-[14px] font-medium text-[#14110D] transition-colors duration-300 hover:border-[#E5C687] hover:bg-[#E5C687]"
+            >
+              Reservasi
+            </a>
+          </div>
+        </motion.div>
+
+        {/* Sinematik Canvas: 10 Kartu Mahjong 3D Beranimasi */}
+        <div className="pointer-events-none absolute inset-0 z-10">
+          <canvas ref={canvasRef} className="h-full w-full" />
+        </div>
+
+        {/* Progress hairline tipis */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[2px] bg-black/[0.05]"
+        >
+          <motion.div
+            style={{
+              scaleX: smoothProgress,
+              transformOrigin: "0% 50%",
+            }}
+            className="h-full w-full bg-[#1C1B19]"
+          />
+        </div>
+      </motion.div>
+    </section>
+  );
+}
