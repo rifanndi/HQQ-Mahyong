@@ -1387,9 +1387,6 @@ video {
 .scroll-smooth {
   scroll-behavior: smooth;
 }
-.rounded {
-  border-radius: 0.25rem;
-}
 .rounded-2xl {
   border-radius: 1rem;
 }
@@ -3220,8 +3217,8 @@ video {
     font-size: 26px;
   }
 
-  .md\:text-\[36px\] {
-    font-size: 36px;
+  .md\:text-\[34px\] {
+    font-size: 34px;
   }
 
   .md\:text-\[38px\] {

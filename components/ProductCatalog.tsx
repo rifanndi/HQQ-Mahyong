@@ -25,23 +25,49 @@ type CatalogVariant = CartProduct & {
 };
 
 const VARIANTS: CatalogVariant[] = [
+  // Baris 1: Hitam - Hitam
   {
-    id: "songxia-putih-bulan",
+    id: "songxia-x1-meja-makan",
     index: "01",
-    eyebrow: "Edisi Utama · Lipat Otomatis",
-    badge: "Flagship",
-    name: "Songxia Putih Bulan",
+    eyebrow: "Seri X1 · Model Meja Makan",
+    badge: "X1 Dining",
+    name: "X1 Model Meja Makan",
     variant: "Kayu Pir Perak · Kain Abu Arang",
-    price: 28500000,
+    price: 27500000,
     dimensionsOpen: "960 × 960 × 760 mm",
-    dimensionsFolded: "960 × 440 × 1.060 mm",
+    dimensionsFolded: "960 × 960 × 760 mm (Permanen)",
     material: "Kayu Pir Perak & Trim Grafit",
     surface: "Kain Wol Abu-Abu Arang Matte",
     cycle: "± 38 Detik",
     noise: "< 46 dB",
-    theme: "light",
+    theme: "dark",
     summary:
-      "Empat jalur pengangkat ubin otomatis dengan dial kontrol tanam dan pedestal roda pengunci hitam matte.",
+      "Meja mahjong otomatis berpenutup datar yang berfungsi ganda sebagai meja makan keluarga dengan empat jalur pengangkat ubin senyap.",
+    media: "image",
+    image: "/images/macro-pearwood.png",
+    gallery: [
+      "/images/macro-pearwood.png",
+      "/sequence/table-demo/frame-001.webp",
+      "/images/craftsmanship-tiles.png",
+    ],
+  },
+  {
+    id: "songxia-x1-meja-lipat",
+    index: "02",
+    eyebrow: "Seri X1 · Model Meja Lipat",
+    badge: "X1 Lipat",
+    name: "X1 Model Meja Lipat",
+    variant: "Kayu Pir Perak · Pedestal Roda",
+    price: 28500000,
+    dimensionsOpen: "960 × 960 × 760 mm",
+    dimensionsFolded: "960 × 440 × 1.060 mm",
+    material: "Kayu Pir Perak & Baja Grafit",
+    surface: "Kain Wol Abu-Abu Arang Matte",
+    cycle: "± 38 Detik",
+    noise: "< 46 dB",
+    theme: "dark",
+    summary:
+      "Empat jalur pengangkat ubin otomatis dengan mekanisme lipat vertikal ringkas dan pedestal roda pengunci hitam matte.",
     media: "sequence",
     image: "/sequence/table-demo/frame-001.webp",
     gallery: [
@@ -51,48 +77,75 @@ const VARIANTS: CatalogVariant[] = [
       "/images/craftsmanship-tiles.png",
     ],
   },
+  // Baris 2: Putih - Putih
   {
-    id: "songxia-espresso-walnut",
-    index: "02",
-    eyebrow: "Edisi Ruang Tamu · Veneer Hangat",
-    badge: "Heritage",
-    name: "Songxia Espresso Walnut",
+    id: "songxia-x2-meja-makan",
+    index: "03",
+    eyebrow: "Seri X2 · Model Meja Makan",
+    badge: "X2 Dining",
+    name: "X2 Model Meja Makan",
     variant: "Walnut Espresso · Kain Arang",
     price: 31200000,
     dimensionsOpen: "960 × 960 × 760 mm",
-    dimensionsFolded: "960 × 440 × 1.060 mm",
+    dimensionsFolded: "960 × 960 × 760 mm (Permanen)",
     material: "Veneer Walnut Espresso Gelap",
     surface: "Kain Wol Abu-Abu Arang Matte",
     cycle: "± 36 Detik",
     noise: "< 44 dB",
     theme: "light",
     summary:
-      "Balutan veneer cokelat espresso serat lurus yang menyatu dengan interior kayu gelap tanpa pantulan cahaya.",
+      "Seri X2 model meja makan dengan balutan veneer cokelat espresso serat lurus dan peredaman akustik generasi terbaru.",
     media: "image",
-    image: "/images/macro-pearwood.png",
+    image: "/images/craftsmanship-tiles.png",
     gallery: [
-      "/images/macro-pearwood.png",
       "/images/craftsmanship-tiles.png",
-      "/images/craftsmanship-mechanism.png",
+      "/images/macro-pearwood.png",
+      "/sequence/table-demo/frame-012.webp",
     ],
   },
   {
-    id: "songxia-grafit-arang",
-    index: "03",
-    eyebrow: "Modul & Permukaan · Presisi",
-    badge: "Studio",
-    name: "Songxia Grafit Arang",
+    id: "songxia-x2-meja-lipat",
+    index: "04",
+    eyebrow: "Seri X2 · Model Meja Lipat",
+    badge: "X2 Lipat",
+    name: "X2 Model Meja Lipat",
+    variant: "Walnut Espresso · Engsel CNC",
+    price: 32500000,
+    dimensionsOpen: "960 × 960 × 760 mm",
+    dimensionsFolded: "960 × 440 × 1.060 mm",
+    material: "Walnut Espresso & Baja Anodized",
+    surface: "Kain Wol Abu-Abu Arang Kerapatan Tinggi",
+    cycle: "± 35 Detik",
+    noise: "< 44 dB",
+    theme: "light",
+    summary:
+      "Kombinasi veneer hangat dengan engsel lipat CNC presisi tinggi dan empat roda pengunci senyap yang aman untuk lantai marmer.",
+    media: "image",
+    image: "/images/craftsmanship-mechanism.png",
+    gallery: [
+      "/images/craftsmanship-mechanism.png",
+      "/images/macro-pearwood.png",
+      "/images/craftsmanship-tiles.png",
+    ],
+  },
+  // Baris 3: Hitam - Hitam
+  {
+    id: "songxia-x87-meja-makan",
+    index: "05",
+    eyebrow: "Seri X87 · Model Meja Makan",
+    badge: "X87 Flagship",
+    name: "X87 Model Meja Makan",
     variant: "Baja Anodized · Dial Kuningan",
-    price: 29800000,
+    price: 34500000,
     dimensionsOpen: "980 × 980 × 760 mm",
-    dimensionsFolded: "980 × 450 × 1.070 mm",
+    dimensionsFolded: "980 × 980 × 760 mm (Permanen)",
     material: "Aluminium & Baja Grafit Matte",
     surface: "Kain Abu-Abu Arang Kerapatan Tinggi",
-    cycle: "± 35 Detik",
-    noise: "< 45 dB",
+    cycle: "± 34 Detik",
+    noise: "< 43 dB",
     theme: "dark",
     summary:
-      "144 ubin putih gading berpunggung abu-abu batu bergerak di atas rel anodized gelap yang hampir tanpa suara.",
+      "144 ubin putih gading berpunggung abu-abu batu bergerak di atas rel anodized gelap dengan struktur meja makan kokoh.",
     media: "image",
     image: "/images/craftsmanship-tiles.png",
     gallery: [
@@ -102,22 +155,22 @@ const VARIANTS: CatalogVariant[] = [
     ],
   },
   {
-    id: "songxia-pedestal-pro",
-    index: "04",
-    eyebrow: "Struktur & Mobilitas · Heavy-Duty",
-    badge: "Pro",
-    name: "Songxia Pedestal Pro",
+    id: "songxia-x87-meja-makan-kaki-bulat",
+    index: "06",
+    eyebrow: "Seri X87 · Kaki Bulat",
+    badge: "X87 Round",
+    name: "X87 Model Meja Makan Kaki Bulat",
     variant: "Baja Gelap · Bantalan Kuningan",
-    price: 33000000,
-    dimensionsOpen: "960 × 960 × 765 mm",
-    dimensionsFolded: "960 × 420 × 1.050 mm",
+    price: 35800000,
+    dimensionsOpen: "980 × 980 × 765 mm",
+    dimensionsFolded: "980 × 980 × 765 mm (Permanen)",
     material: "Rangka Baja Gelap & Kayu Pir",
     surface: "Kain Abu-Abu Arang Anti-Pantul",
     cycle: "± 34 Detik",
-    noise: "< 43 dB",
+    noise: "< 42 dB",
     theme: "dark",
     summary:
-      "Engsel lipat CNC dengan bantalan kuningan presisi dan empat roda pengunci senyap untuk lantai marmer.",
+      "Varian flagship X87 dengan desain kaki bulat silinder solid yang memberikan ruang kaki lebih lega dan estetika ruang duduk modern.",
     media: "image",
     image: "/images/craftsmanship-mechanism.png",
     gallery: [
@@ -240,8 +293,6 @@ export default function ProductCatalog() {
     if (dragSourceRef.current === "content") {
       const el = scrollRef.current;
       const atTop = !el || el.scrollTop <= 1;
-      // Only take over drag from content when at scroll top and pulling down,
-      // or when in peek mode and pulling up to expand
       if (atTop && delta > 6) {
         setIsDragging(true);
         setDragOffset(delta);
@@ -252,7 +303,6 @@ export default function ProductCatalog() {
       return;
     }
 
-    // Handle drag: allow upward pull with slight resistance when already expanded
     if (sheetSnap === "expanded" && delta < 0) {
       setDragOffset(delta * 0.25);
     } else {
@@ -263,7 +313,7 @@ export default function ProductCatalog() {
   const handleDragEnd = () => {
     if (dragStartYRef.current === null) return;
     const elapsed = Math.max(1, performance.now() - dragStartTimeRef.current);
-    const velocity = dragOffset / elapsed; // px per ms
+    const velocity = dragOffset / elapsed;
 
     if (isDragging) {
       if (dragOffset < -35 || velocity < -0.3) {
@@ -297,12 +347,11 @@ export default function ProductCatalog() {
         <div className="absolute -left-24 top-10 h-96 w-96 rounded-full bg-[#d6c7b2]/25 blur-[140px]" />
         <div className="absolute right-0 top-1/3 h-[420px] w-[420px] rounded-full bg-[#d4b16a]/20 blur-[140px]" />
         <div className="absolute bottom-28 left-1/3 h-80 w-80 rounded-full bg-[#2c2c30]/[0.06] blur-[140px]" />
-        {/* Smooth top & bottom fade into adjacent sections so there is no hard seam */}
         <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#fbfbfd] to-transparent" />
         <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#f5f5f7] via-[#f5f5f7]/75 to-transparent" />
       </div>
 
-      {/* Apple-style 2-Column Bento Promo Grid with iOS 26 Liquid Glass */}
+      {/* Apple-style 2-Column Bento Promo Grid (Baris 1 Hitam, Baris 2 Putih, Baris 3 Hitam) */}
       <div className="relative z-10 grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
         {VARIANTS.map((item, idx) => {
           const isDark = item.theme === "dark";
@@ -333,7 +382,7 @@ export default function ProductCatalog() {
 
               {/* Centered Apple-style Header + Pill Buttons */}
               <div className="relative z-10 mx-auto max-w-[460px] px-6">
-                <h3 className="font-sans text-[28px] font-semibold leading-[1.1] tracking-[-0.02em] md:text-[36px]">
+                <h3 className="font-sans text-[28px] font-semibold leading-[1.1] tracking-[-0.02em] md:text-[34px]">
                   {item.name}
                 </h3>
                 <p
@@ -491,7 +540,7 @@ export default function ProductCatalog() {
                 </div>
               </div>
 
-              {/* Scrollable Sheet Body with Mandatory Smooth Snap & Scroll Hand-off */}
+              {/* Scrollable Sheet Body */}
               <div
                 ref={scrollRef}
                 onTouchStart={(e) =>
