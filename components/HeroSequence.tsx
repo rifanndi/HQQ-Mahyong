@@ -402,7 +402,7 @@ function draw3DRoundedCubeDie(
     right: 2 | 3 | 4;
     bottom: 1 | 2 | 6;
     left: 2 | 4 | 5;
-    back: 1 | 3 | 4;
+    back: 1 | 2 | 3 | 4 | 5 | 6;
   },
   palette: DiePalette,
   noisePattern: CanvasPattern | null
@@ -712,7 +712,7 @@ function drawFloatingTiles(
       right: 2 | 3 | 4;
       bottom: 1 | 2 | 6;
       left: 2 | 4 | 5;
-      back: 1 | 3 | 4;
+      back: 1 | 2 | 3 | 4 | 5 | 6;
     };
   }[] = [
       {
@@ -789,7 +789,7 @@ export default function HeroSequence() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const prefersReduced = useReducedMotion();
 
-  const [paused, setPaused] = useState(false);
+  const [paused] = useState(false);
   const targetProgressRef = useRef(0);
   const currentProgressRef = useRef(0);
   const pausedRef = useRef(paused);
