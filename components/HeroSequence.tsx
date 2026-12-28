@@ -245,20 +245,20 @@ function draw3DRedDie(
   const pipPositions: [number, number][] =
     pips === 5
       ? [
-          [-0.25, -0.25],
-          [0.25, -0.25],
-          [0, 0],
-          [-0.25, 0.25],
-          [0.25, 0.25],
-        ]
+        [-0.25, -0.25],
+        [0.25, -0.25],
+        [0, 0],
+        [-0.25, 0.25],
+        [0.25, 0.25],
+      ]
       : [
-          [-0.25, -0.28],
-          [0.25, -0.28],
-          [-0.25, 0],
-          [0.25, 0],
-          [-0.25, 0.28],
-          [0.25, 0.28],
-        ];
+        [-0.25, -0.28],
+        [0.25, -0.28],
+        [-0.25, 0],
+        [0.25, 0],
+        [-0.25, 0.28],
+        [0.25, 0.28],
+      ];
 
   ctx.fillStyle = "#FAF6EE";
   const pipR = size * 0.088;
@@ -284,14 +284,16 @@ function drawFloatingTiles(
   const isMobile = width < 640;
   const isTablet = width >= 640 && width < 1024;
   const cx = width * 0.5;
-  const cy = height * (isMobile ? 0.49 : isTablet ? 0.53 : 0.58);
+  // Dirapatkan ke atas mendekati teks & tombol
+  const cy =
+    height * (isMobile ? 0.58 : isTablet ? 0.49 : 0.56) - (isMobile ? 8 : 6);
 
   // Ukuran dasar kartu besar, lalu mengecil halus saat scroll
   const scrollScale = 1.06 - progress * 0.62;
   const baseW =
     Math.min(
-      width * (isMobile ? 0.155 : isTablet ? 0.115 : 0.095),
-      height * (isMobile ? 0.14 : 0.16),
+      width * (isMobile ? 0.155 : isTablet ? 0.125 : 0.095),
+      height * (isMobile ? 0.14 : isTablet ? 0.145 : 0.16),
       118
     ) * scrollScale;
   const baseH = baseW * 1.38;
@@ -350,9 +352,9 @@ function drawFloatingTiles(
     phase: number;
     pips: 5 | 6;
   }[] = [
-    { dx: -dieSize * 0.72, dy: baseH * 0.16, baseRot: -0.22, phase: 0.4, pips: 5 },
-    { dx: dieSize * 0.72, dy: baseH * 0.34, baseRot: 0.24, phase: 2.1, pips: 6 },
-  ];
+      { dx: -dieSize * 0.72, dy: baseH * 0.16, baseRot: -0.22, phase: 0.4, pips: 5 },
+      { dx: dieSize * 0.72, dy: baseH * 0.34, baseRot: 0.24, phase: 2.1, pips: 6 },
+    ];
 
   const dieRaw = Math.max(0, Math.min(1, introElapsed / 1.05));
   const dieIntro = easeOutCubic(dieRaw);
@@ -507,7 +509,7 @@ export default function HeroSequence() {
         {/* Apple-style Centered Header */}
         <motion.div
           style={{ opacity: headerOpacity, y: headerY }}
-          className="relative z-20 mx-auto max-w-[780px] px-6 pt-[62px] text-center sm:pt-[58px] lg:pt-8"
+          className="relative z-20 mx-auto max-w-[780px] px-6 pt-[128px] text-center sm:pt-[142px] lg:pt-[98px]"
         >
           <h1 className="font-sans text-[36px] font-semibold leading-[1.06] tracking-[-0.03em] text-[#1d1d1f] sm:text-[48px] md:text-[60px]">
             Songxia Putih Bulan

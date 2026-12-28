@@ -4,26 +4,55 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 const NAV_LINKS = [
-  { label: "Katalog", href: "#katalog" },
-  { label: "Kartu", href: "#kartu-mahjong" },
-  { label: "Mekanisme", href: "#mekanisme" },
-  { label: "HQQ", href: "#hqq" },
+  { label: "Beranda", href: "#top" },
+  { label: "Produk", href: "#katalog" },
+  { label: "Tentang Kami", href: "#hqq" },
   { label: "Galeri", href: "#galeri" },
-  { label: "Reservasi", href: "#reservasi" },
 ];
 
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
+  const [activeHref, setActiveHref] = useState("#top");
+  const [overDark, setOverDark] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const prefersReduced = useReducedMotion();
 
+  // Track active section and detect if navbar/dropdown sits over a dark section
   useEffect(() => {
+    const sectionIds = NAV_LINKS.map((l) => l.href.slice(1));
+    const darkIds = ["kartu-mahjong"];
+
     const onScroll = () => {
-      setScrolled(window.scrollY > 8);
+      const scrollPos = window.scrollY + 140;
+      let current = "#top";
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (el && el.offsetTop <= scrollPos) {
+          current = `#${id}`;
+        }
+      }
+      setActiveHref(current);
+
+      let darkHit = false;
+      for (const id of darkIds) {
+        const el = document.getElementById(id);
+        if (el) {
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= 96 && rect.bottom >= 48) {
+            darkHit = true;
+            break;
+          }
+        }
+      }
+      setOverDark(darkHit);
     };
+
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
   useEffect(() => {
@@ -32,7 +61,7 @@ export default function Navbar() {
       if (e.key === "Escape") setMenuOpen(false);
     };
     const onResize = () => {
-      if (window.innerWidth >= 1024) setMenuOpen(false);
+      if (window.innerWidth >= 768) setMenuOpen(false);
     };
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("resize", onResize);
@@ -43,53 +72,89 @@ export default function Navbar() {
   }, [menuOpen]);
 
   return (
-    <header
-      className={`sticky top-0 z-50 w-full text-[#1d1d1f] transition-all duration-300 ${
-        scrolled || menuOpen
-          ? "border-b border-black/[0.08] bg-[#fbfbfd]/80 shadow-[0_4px_24px_rgba(0,0,0,0.04)] backdrop-blur-[18px] backdrop-saturate-[160%]"
-          : "border-b border-transparent bg-[#fbfbfd]/50 backdrop-blur-[10px]"
-      }`}
-    >
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-4 pt-3 md:px-8 md:pt-4">
       <nav
         aria-label="Navigasi utama"
-        className="mx-auto flex h-12 max-w-[1100px] items-center justify-between px-4 md:px-8"
+        className={`pointer-events-auto relative z-50 mx-auto flex h-14 max-w-[1060px] items-center justify-between rounded-full border px-5 backdrop-blur-2xl backdrop-saturate-[180%] transition-colors duration-300 md:h-16 md:px-8 ${
+          overDark
+            ? "border-white/[0.16] bg-[#161618]/65 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_10px_34px_rgba(0,0,0,0.4)]"
+            : "border-black/[0.08] bg-white/65 text-[#1d1d1f] shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_10px_34px_rgba(0,0,0,0.08)]"
+        }`}
       >
+        {/* Left: Logo + HQQ */}
         <a
           href="#top"
-          onClick={() => setMenuOpen(false)}
-          className="flex items-center gap-2 font-sans text-[15px] font-semibold tracking-tight text-[#1d1d1f] transition-opacity hover:opacity-75"
+          onClick={() => {
+            setActiveHref("#top");
+            setMenuOpen(false);
+          }}
+          className={`flex items-center gap-2.5 font-sans text-[15px] font-semibold tracking-tight transition-opacity hover:opacity-75 ${
+            overDark ? "text-white" : "text-[#1d1d1f]"
+          }`}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/images/hqq-logo.png"
             alt="Logo HQQ"
-            className="h-7 w-auto object-contain mix-blend-multiply"
+            className={`h-8 w-auto object-contain transition-all duration-300 md:h-9 ${
+              overDark ? "brightness-0 invert" : "mix-blend-multiply"
+            }`}
           />
           <span>HQQ</span>
         </a>
 
-        {/* Desktop horizontal navigation (>= 1024px) */}
-        <ul className="hidden items-center gap-7 lg:flex">
-          {NAV_LINKS.map((item) => (
-            <li key={item.href}>
-              <a
-                href={item.href}
-                className="text-[12px] font-normal text-[#1d1d1f]/80 transition-colors hover:text-[#1d1d1f]"
-              >
-                {item.label}
-              </a>
-            </li>
-          ))}
+        {/* Desktop Links */}
+        <ul className="hidden items-center gap-7 md:flex lg:gap-9">
+          {NAV_LINKS.map((item) => {
+            const isActive = activeHref === item.href;
+            return (
+              <li key={item.href}>
+                <a
+                  href={item.href}
+                  onClick={() => setActiveHref(item.href)}
+                  className={`relative inline-flex items-center py-2 text-[13.5px] transition-colors ${
+                    overDark
+                      ? isActive
+                        ? "font-semibold text-white"
+                        : "font-medium text-white/75 hover:text-white"
+                      : isActive
+                        ? "font-semibold text-[#1d1d1f]"
+                        : "font-medium text-[#1d1d1f]/70 hover:text-[#1d1d1f]"
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  {isActive && (
+                    <motion.span
+                      layoutId="nav-active-underline"
+                      transition={{
+                        duration: prefersReduced ? 0 : 0.3,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      className={`absolute inset-x-0 bottom-0 h-[2.5px] rounded-full ${
+                        overDark ? "bg-[#2997ff]" : "bg-[#0071e3]"
+                      }`}
+                    />
+                  )}
+                </a>
+              </li>
+            );
+          })}
         </ul>
 
-        {/* Mobile & Tablet Hamburger Button (< 1024px) */}
+        <div className="hidden w-12 md:block" aria-hidden="true" />
+
+        {/* Mobile Hamburger Button */}
         <button
           type="button"
           onClick={() => setMenuOpen((prev) => !prev)}
           aria-expanded={menuOpen}
           aria-controls="mobile-nav-drawer"
           aria-label={menuOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
-          className="flex h-11 w-11 -mr-2 items-center justify-center rounded-full text-[#1d1d1f] transition-colors hover:bg-black/[0.05] active:bg-black/[0.08] lg:hidden"
+          className={`-mr-1 flex h-10 w-10 items-center justify-center rounded-full transition-colors md:hidden ${
+            overDark
+              ? "text-white hover:bg-white/10"
+              : "text-[#1d1d1f] hover:bg-black/[0.05]"
+          }`}
         >
           <span className="relative flex h-4 w-5 flex-col items-center justify-center">
             <span
@@ -111,7 +176,7 @@ export default function Navbar() {
         </button>
       </nav>
 
-      {/* Mobile & Tablet Glassmorphic Dropdown Drawer + Backdrop Scrim */}
+      {/* Mobile Floating Adaptive Glass Dropdown */}
       <AnimatePresence>
         {menuOpen && (
           <>
@@ -119,36 +184,54 @@ export default function Navbar() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: prefersReduced ? 0 : 0.22 }}
+              transition={{ duration: prefersReduced ? 0 : 0.2 }}
               onClick={() => setMenuOpen(false)}
               aria-hidden="true"
-              className="fixed inset-x-0 bottom-0 top-12 z-40 bg-black/25 backdrop-blur-[2px] lg:hidden"
+              className="pointer-events-auto fixed inset-0 z-40 bg-black/20 backdrop-blur-[2px] md:hidden"
             />
 
             <motion.div
               id="mobile-nav-drawer"
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
+              initial={{ opacity: 0, y: -8, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.98 }}
               transition={{
-                duration: prefersReduced ? 0 : 0.26,
+                duration: prefersReduced ? 0 : 0.24,
                 ease: [0.22, 1, 0.36, 1],
               }}
-              className="absolute inset-x-0 top-full z-50 border-b border-black/[0.08] bg-[#fbfbfd]/90 px-4 pb-5 pt-2 shadow-[0_18px_40px_rgba(0,0,0,0.12)] backdrop-blur-[24px] backdrop-saturate-[180%] lg:hidden"
+              className={`pointer-events-auto relative z-50 mx-auto mt-2 max-w-[1060px] overflow-hidden rounded-3xl border p-3 backdrop-blur-2xl backdrop-saturate-[180%] transition-colors duration-300 md:hidden ${
+                overDark
+                  ? "border-white/[0.16] bg-[#161618]/72 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_18px_40px_rgba(0,0,0,0.45)]"
+                  : "border-black/[0.08] bg-white/70 text-[#1d1d1f] shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_18px_40px_rgba(0,0,0,0.14)]"
+              }`}
             >
-              <ul className="mx-auto flex max-w-[1100px] flex-col divide-y divide-black/[0.06]">
-                {NAV_LINKS.map((item) => (
-                  <li key={item.href}>
-                    <a
-                      href={item.href}
-                      onClick={() => setMenuOpen(false)}
-                      className="flex min-h-[44px] items-center justify-between px-2 py-2.5 text-[15px] font-medium text-[#1d1d1f]/85 transition-colors hover:text-[#1d1d1f]"
-                    >
-                      <span>{item.label}</span>
-                      <span className="text-[12px] text-[#1d1d1f]/35">↗</span>
-                    </a>
-                  </li>
-                ))}
+              <ul className="flex flex-col gap-1">
+                {NAV_LINKS.map((item) => {
+                  const isActive = activeHref === item.href;
+                  return (
+                    <li key={item.href}>
+                      <a
+                        href={item.href}
+                        onClick={() => {
+                          setActiveHref(item.href);
+                          setMenuOpen(false);
+                        }}
+                        className={`flex min-h-[44px] items-center justify-between rounded-2xl px-4 py-2.5 text-[15px] transition-colors ${
+                          overDark
+                            ? isActive
+                              ? "bg-[#2997ff]/20 font-semibold text-[#5eb0ff]"
+                              : "font-medium text-white/90 hover:bg-white/10"
+                            : isActive
+                              ? "bg-[#0071e3]/12 font-semibold text-[#0071e3]"
+                              : "font-medium text-[#1d1d1f]/85 hover:bg-black/[0.05]"
+                        }`}
+                      >
+                        <span>{item.label}</span>
+                        <span className="text-[12px] opacity-45">↗</span>
+                      </a>
+                    </li>
+                  );
+                })}
               </ul>
             </motion.div>
           </>

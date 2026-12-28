@@ -218,6 +218,7 @@ export default function MahjongTilesShowcase() {
   const prefersReduced = useReducedMotion();
   const pausedRef = useRef(paused);
   const phaseRef = useRef(0);
+  const targetPhaseRef = useRef<number | null>(null);
 
   const total = TILES.length;
 
@@ -233,18 +234,31 @@ export default function MahjongTilesShowcase() {
     pausedRef.current = paused;
   }, [paused]);
 
-  // Continuous brisk rolling arc animation (60fps RAF)
+  // Continuous silky-smooth rolling arc animation (60fps RAF)
   useEffect(() => {
     if (prefersReduced) return;
     let rafId = 0;
     let lastTime = performance.now();
 
     const tick = (now: number) => {
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      const dt = Math.min(0.033, (now - lastTime) / 1000);
       lastTime = now;
-      if (!pausedRef.current) {
-        // ~1.15 tiles per second continuous rolling speed
-        phaseRef.current = (phaseRef.current + dt * 1.15) % total;
+
+      if (targetPhaseRef.current !== null) {
+        // Smooth glide when user clicks a specific tile or indicator dot
+        let diff = targetPhaseRef.current - phaseRef.current;
+        while (diff > total / 2) diff -= total;
+        while (diff < -total / 2) diff += total;
+        if (Math.abs(diff) < 0.002) {
+          phaseRef.current = (targetPhaseRef.current + total) % total;
+          targetPhaseRef.current = null;
+        } else {
+          phaseRef.current = (phaseRef.current + diff * Math.min(1, dt * 7) + total) % total;
+        }
+        setPhase(phaseRef.current);
+      } else if (!pausedRef.current) {
+        // Calm, fluid continuous rolling speed
+        phaseRef.current = (phaseRef.current + dt * 0.58) % total;
         setPhase(phaseRef.current);
       }
       rafId = requestAnimationFrame(tick);
@@ -258,8 +272,12 @@ export default function MahjongTilesShowcase() {
   const activeTile = TILES[activeIdx];
 
   const jumpTo = (idx: number) => {
-    phaseRef.current = idx;
-    setPhase(idx);
+    if (prefersReduced) {
+      phaseRef.current = idx;
+      setPhase(idx);
+    } else {
+      targetPhaseRef.current = idx;
+    }
   };
 
   return (
@@ -319,8 +337,10 @@ export default function MahjongTilesShowcase() {
         <div
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
-          className="relative mx-auto mt-12 flex h-[320px] w-full max-w-[920px] items-center justify-center md:mt-14 md:h-[360px]"
-          style={{ perspective: "1200px" }}
+          className="relative mx-auto mt-12 flex h-[300px] w-full max-w-[1040px] items-center justify-center md:mt-14 md:h-[360px]"
+          style={{
+            perspective: "1400px",
+          }}
         >
           {TILES.map((tile, idx) => {
             let offset = idx - phase;
@@ -328,18 +348,16 @@ export default function MahjongTilesShowcase() {
             while (offset < -total / 2) offset += total;
 
             const absOffset = Math.abs(offset);
-            const isVisible = absOffset <= 2.35;
+            const isVisible = absOffset <= 2.6;
 
-            // Smooth continuous arched rolling geometry (responsive mobile/desktop spacing)
-            const x = offset * (isMobile ? 132 : 215);
-            const y = Math.pow(absOffset, 1.45) * (isMobile ? 26 : 38);
-            const rotate = offset * 17;
-            const scale = Math.max(0.62, 1.08 - absOffset * 0.22);
-            const opacity =
-              absOffset <= 1.15
-                ? 1 - absOffset * 0.1
-                : Math.max(0, 1 - (absOffset - 1.15) * 0.85);
-            const zIndex = Math.round(30 - absOffset * 10);
+            // Spacious 3D arc geometry so cards never collide or clip each other
+            const x = offset * (isMobile ? 166 : 234);
+            const y = Math.pow(absOffset, 1.45) * (isMobile ? 22 : 34);
+            const z = -Math.pow(absOffset, 1.3) * (isMobile ? 55 : 85);
+            const rotate = offset * (isMobile ? 13 : 15);
+            const scale = Math.max(0.68, 1.04 - absOffset * 0.16);
+            const opacity = Math.max(0, 1 - Math.pow(absOffset / 2.45, 2.2));
+            const zIndex = Math.round(100 - absOffset * 20);
 
             return (
               <button
@@ -349,17 +367,17 @@ export default function MahjongTilesShowcase() {
                 aria-label={`Pilih ubin ${tile.name}`}
                 style={{
                   zIndex,
-                  pointerEvents: absOffset <= 1.5 ? "auto" : "none",
+                  pointerEvents: absOffset <= 1.6 ? "auto" : "none",
                   opacity: isVisible ? opacity : 0,
                   transform: prefersReduced
                     ? `translate3d(${x}px, ${y}px, 0) scale(${scale})`
-                    : `translate3d(${x}px, ${y}px, 0) rotate(${rotate}deg) scale(${scale})`,
+                    : `translate3d(${x}px, ${y}px, ${z}px) rotate(${rotate}deg) scale(${scale})`,
                   willChange: "transform, opacity",
                 }}
                 className="group absolute focus:outline-none"
               >
                 {/* 3D Extruded Mahjong Tile Body */}
-                <div className="relative h-[220px] w-[158px] md:h-[252px] md:w-[180px]">
+                <div className="relative h-[196px] w-[140px] md:h-[246px] md:w-[174px]">
                   {/* Extruded ice-grey / slate back layer */}
                   <div
                     style={{ backgroundColor: tile.backColor }}

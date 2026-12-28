@@ -122,11 +122,11 @@ export default function ChineseAudioPlayer() {
         onClick={toggleMusic}
         aria-pressed={!isMuted}
         aria-label={isMuted ? "Nyalakan musik latar" : "Matikan musik latar"}
-        className="liquid-glass-light group relative flex h-14 w-14 items-center justify-center rounded-full text-[#1d1d1f] shadow-[0_12px_32px_rgba(0,0,0,0.14)] transition-all duration-300 hover:scale-105 hover:border-[#0071e3]/60"
+        className="liquid-glass-light group relative flex h-12 w-12 items-center justify-center rounded-full text-[#1d1d1f] shadow-[0_12px_32px_rgba(0,0,0,0.14)] transition-all duration-150 hover:scale-105 hover:border-[#0071e3]/60 active:translate-y-0.5 active:scale-90 active:shadow-[0_4px_12px_rgba(0,0,0,0.12)]"
       >
         <svg
-          width="22"
-          height="22"
+          width="18"
+          height="18"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -156,7 +156,7 @@ export default function ChineseAudioPlayer() {
         {active && (
           <span
             aria-hidden="true"
-            className="absolute right-2.5 top-2.5 h-2 w-2 animate-pulse rounded-full bg-[#0071e3]"
+            className="absolute right-2 top-2 h-1.5 w-1.5 animate-pulse rounded-full bg-[#0071e3]"
           />
         )}
       </button>

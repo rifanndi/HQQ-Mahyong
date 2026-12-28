@@ -134,11 +134,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Konsultasi via WhatsApp"
-          className="group relative flex h-16 w-16 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_14px_36px_rgba(37,211,102,0.4)] transition-all duration-300 hover:scale-105 hover:bg-[#20bd5a]"
+          className="group relative flex h-[68px] w-[68px] items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_14px_36px_rgba(37,211,102,0.4)] transition-all duration-150 hover:scale-105 hover:bg-[#20bd5a] active:translate-y-0.5 active:scale-90 active:shadow-[0_6px_18px_rgba(37,211,102,0.3)]"
         >
           <svg
-            width="34"
-            height="34"
+            width="40"
+            height="40"
             viewBox="0 0 24 24"
             fill="currentColor"
             aria-hidden="true"
