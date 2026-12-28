@@ -75,11 +75,10 @@ export default function Navbar() {
     <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-4 pt-3 md:px-8 md:pt-4">
       <nav
         aria-label="Navigasi utama"
-        className={`pointer-events-auto relative z-50 mx-auto flex h-14 max-w-[1060px] items-center justify-between rounded-full border px-5 backdrop-blur-2xl backdrop-saturate-[180%] transition-colors duration-300 md:h-16 md:px-8 ${
-          overDark
-            ? "border-white/[0.16] bg-[#161618]/65 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_10px_34px_rgba(0,0,0,0.4)]"
-            : "border-black/[0.08] bg-white/65 text-[#1d1d1f] shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_10px_34px_rgba(0,0,0,0.08)]"
-        }`}
+        className={`pointer-events-auto relative z-50 mx-auto flex h-14 max-w-[1060px] items-center justify-between rounded-full border px-5 backdrop-blur-2xl backdrop-saturate-[180%] transition-colors duration-300 md:h-16 md:px-8 ${overDark
+          ? "border-white/[0.16] bg-[#161618]/65 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_10px_34px_rgba(0,0,0,0.4)]"
+          : "border-black/[0.08] bg-white/65 text-[#1d1d1f] shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_10px_34px_rgba(0,0,0,0.08)]"
+          }`}
       >
         {/* Left: Logo + HQQ */}
         <a
@@ -88,17 +87,15 @@ export default function Navbar() {
             setActiveHref("#top");
             setMenuOpen(false);
           }}
-          className={`flex items-center gap-2.5 font-sans text-[15px] font-semibold tracking-tight transition-opacity hover:opacity-75 ${
-            overDark ? "text-white" : "text-[#1d1d1f]"
-          }`}
+          className={`flex items-center gap-2.5 font-sans text-[15px] font-semibold tracking-tight transition-opacity hover:opacity-75 ${overDark ? "text-white" : "text-[#1d1d1f]"
+            }`}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/images/hqq-logo.png"
             alt="Logo HQQ"
-            className={`h-8 w-auto object-contain transition-all duration-300 md:h-9 ${
-              overDark ? "brightness-0 invert" : "mix-blend-multiply"
-            }`}
+            className={`h-8 w-auto object-contain transition-all duration-300 md:h-9 ${overDark ? "brightness-0 invert" : "mix-blend-multiply"
+              }`}
           />
           <span>HQQ</span>
         </a>
@@ -112,15 +109,14 @@ export default function Navbar() {
                 <a
                   href={item.href}
                   onClick={() => setActiveHref(item.href)}
-                  className={`relative inline-flex items-center py-2 text-[13.5px] transition-colors ${
-                    overDark
-                      ? isActive
-                        ? "font-semibold text-white"
-                        : "font-medium text-white/75 hover:text-white"
-                      : isActive
-                        ? "font-semibold text-[#1d1d1f]"
-                        : "font-medium text-[#1d1d1f]/70 hover:text-[#1d1d1f]"
-                  }`}
+                  className={`relative inline-flex items-center py-2 text-[13.5px] transition-colors ${overDark
+                    ? isActive
+                      ? "font-semibold text-white"
+                      : "font-medium text-white/75 hover:text-white"
+                    : isActive
+                      ? "font-semibold text-[#1d1d1f]"
+                      : "font-medium text-[#1d1d1f]/70 hover:text-[#1d1d1f]"
+                    }`}
                 >
                   <span>{item.label}</span>
                   {isActive && (
@@ -130,9 +126,8 @@ export default function Navbar() {
                         duration: prefersReduced ? 0 : 0.3,
                         ease: [0.22, 1, 0.36, 1],
                       }}
-                      className={`absolute inset-x-0 bottom-0 h-[2.5px] rounded-full ${
-                        overDark ? "bg-[#2997ff]" : "bg-[#0071e3]"
-                      }`}
+                      className={`absolute inset-x-0 bottom-0 h-[2.5px] rounded-full ${overDark ? "bg-[#E5C687]" : "bg-[#E5C687]"
+                        }`}
                     />
                   )}
                 </a>
@@ -150,27 +145,23 @@ export default function Navbar() {
           aria-expanded={menuOpen}
           aria-controls="mobile-nav-drawer"
           aria-label={menuOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
-          className={`-mr-1 flex h-10 w-10 items-center justify-center rounded-full transition-colors md:hidden ${
-            overDark
-              ? "text-white hover:bg-white/10"
-              : "text-[#1d1d1f] hover:bg-black/[0.05]"
-          }`}
+          className={`-mr-1 flex h-10 w-10 items-center justify-center rounded-full transition-colors md:hidden ${overDark
+            ? "text-white hover:bg-white/10"
+            : "text-[#1d1d1f] hover:bg-black/[0.05]"
+            }`}
         >
           <span className="relative flex h-4 w-5 flex-col items-center justify-center">
             <span
-              className={`absolute h-[1.75px] w-5 rounded-full bg-current transition-all duration-300 ease-out ${
-                menuOpen ? "translate-y-0 rotate-45" : "-translate-y-[5px]"
-              }`}
+              className={`absolute h-[1.75px] w-5 rounded-full bg-current transition-all duration-300 ease-out ${menuOpen ? "translate-y-0 rotate-45" : "-translate-y-[5px]"
+                }`}
             />
             <span
-              className={`absolute h-[1.75px] w-5 rounded-full bg-current transition-all duration-200 ease-out ${
-                menuOpen ? "scale-x-0 opacity-0" : "opacity-100"
-              }`}
+              className={`absolute h-[1.75px] w-5 rounded-full bg-current transition-all duration-200 ease-out ${menuOpen ? "scale-x-0 opacity-0" : "opacity-100"
+                }`}
             />
             <span
-              className={`absolute h-[1.75px] w-5 rounded-full bg-current transition-all duration-300 ease-out ${
-                menuOpen ? "translate-y-0 -rotate-45" : "translate-y-[5px]"
-              }`}
+              className={`absolute h-[1.75px] w-5 rounded-full bg-current transition-all duration-300 ease-out ${menuOpen ? "translate-y-0 -rotate-45" : "translate-y-[5px]"
+                }`}
             />
           </span>
         </button>
@@ -199,11 +190,10 @@ export default function Navbar() {
                 duration: prefersReduced ? 0 : 0.24,
                 ease: [0.22, 1, 0.36, 1],
               }}
-              className={`pointer-events-auto relative z-50 mx-auto mt-2 max-w-[1060px] overflow-hidden rounded-3xl border p-3 backdrop-blur-2xl backdrop-saturate-[180%] transition-colors duration-300 md:hidden ${
-                overDark
-                  ? "border-white/[0.16] bg-[#161618]/72 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_18px_40px_rgba(0,0,0,0.45)]"
-                  : "border-black/[0.08] bg-white/70 text-[#1d1d1f] shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_18px_40px_rgba(0,0,0,0.14)]"
-              }`}
+              className={`pointer-events-auto relative z-50 mx-auto mt-2 max-w-[1060px] overflow-hidden rounded-3xl border p-3 backdrop-blur-2xl backdrop-saturate-[180%] transition-colors duration-300 md:hidden ${overDark
+                ? "border-white/[0.16] bg-[#161618]/72 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_18px_40px_rgba(0,0,0,0.45)]"
+                : "border-black/[0.08] bg-white/70 text-[#1d1d1f] shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_18px_40px_rgba(0,0,0,0.14)]"
+                }`}
             >
               <ul className="flex flex-col gap-1">
                 {NAV_LINKS.map((item) => {
@@ -216,15 +206,14 @@ export default function Navbar() {
                           setActiveHref(item.href);
                           setMenuOpen(false);
                         }}
-                        className={`flex min-h-[44px] items-center justify-between rounded-2xl px-4 py-2.5 text-[15px] transition-colors ${
-                          overDark
-                            ? isActive
-                              ? "bg-[#2997ff]/20 font-semibold text-[#5eb0ff]"
-                              : "font-medium text-white/90 hover:bg-white/10"
-                            : isActive
-                              ? "bg-[#0071e3]/12 font-semibold text-[#0071e3]"
-                              : "font-medium text-[#1d1d1f]/85 hover:bg-black/[0.05]"
-                        }`}
+                        className={`flex min-h-[44px] items-center justify-between rounded-2xl px-4 py-2.5 text-[15px] transition-colors ${overDark
+                          ? isActive
+                            ? "bg-[#E5C687]/20 font-semibold text-[#E5C687]"
+                            : "font-medium text-white/90 hover:bg-white/10"
+                          : isActive
+                            ? "bg-[#E5C687]/12 font-semibold text-[#E5C687]"
+                            : "font-medium text-[#1d1d1f]/85 hover:bg-black/[0.05]"
+                          }`}
                       >
                         <span>{item.label}</span>
                         <span className="text-[12px] opacity-45">↗</span>

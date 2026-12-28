@@ -72,7 +72,7 @@ function GalleryCard({
     <button
       type="button"
       onClick={() => onSelect(photo)}
-      className="group w-full overflow-hidden rounded-3xl border border-black/[0.06] bg-white p-3.5 text-left shadow-[0_8px_28px_rgba(0,0,0,0.05)] transition-all duration-300 hover:border-[#0071e3]/40 hover:shadow-[0_14px_36px_rgba(0,0,0,0.09)]"
+      className="group w-full overflow-hidden rounded-3xl border border-black/[0.06] bg-white p-3.5 text-left shadow-[0_8px_28px_rgba(0,0,0,0.05)] transition-all duration-300 hover:border-[#D4B16A]/55 hover:shadow-[0_14px_36px_rgba(0,0,0,0.09)]"
     >
       <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-black">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -109,7 +109,7 @@ export default function GallerySection() {
           transition={{ duration: 0.85, ease: EASE }}
           className="mb-8 text-center md:mb-10"
         >
-          <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#0071e3]">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#9A742B]">
             Galeri Visual
           </p>
           <h2 className="mt-2 font-sans text-[34px] font-semibold leading-[1.08] tracking-[-0.03em] text-[#1d1d1f] md:text-[48px]">
@@ -134,9 +134,8 @@ export default function GallerySection() {
           {/* Left Column: Scrolls Upward */}
           <div className="relative h-full overflow-hidden">
             <div
-              className={`flex flex-col gap-5 ${
-                prefersReduced ? "" : "animate-gallery-up"
-              }`}
+              className={`flex flex-col gap-5 ${prefersReduced ? "" : "animate-gallery-up"
+                }`}
             >
               {[...LEFT_COLUMN_PHOTOS, ...LEFT_COLUMN_PHOTOS].map(
                 (photo, index) => (
@@ -153,9 +152,8 @@ export default function GallerySection() {
           {/* Right Column: Scrolls Downward (hidden duplicate loop on mobile if stacked, shown on md+) */}
           <div className="relative hidden h-full overflow-hidden md:block">
             <div
-              className={`flex flex-col gap-5 ${
-                prefersReduced ? "" : "animate-gallery-down"
-              }`}
+              className={`flex flex-col gap-5 ${prefersReduced ? "" : "animate-gallery-down"
+                }`}
             >
               {[...RIGHT_COLUMN_PHOTOS, ...RIGHT_COLUMN_PHOTOS].map(
                 (photo, index) => (
@@ -197,7 +195,7 @@ export default function GallerySection() {
             >
               <div className="mb-4 flex items-center justify-between gap-4 px-1">
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#2997ff]">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#E5C687]">
                     {selected.category}
                   </p>
                   <h3 className="mt-0.5 font-sans text-[20px] font-semibold text-white">
@@ -208,7 +206,7 @@ export default function GallerySection() {
                   type="button"
                   onClick={() => setSelected(null)}
                   aria-label="Tutup galeri"
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 text-[14px] text-white/80 transition-colors hover:border-[#2997ff] hover:text-[#2997ff]"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 text-[14px] text-white/80 transition-colors hover:border-[#D4B16A] hover:text-[#E5C687]"
                 >
                   ✕
                 </button>

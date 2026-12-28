@@ -305,7 +305,7 @@ export default function MahjongTilesShowcase() {
           transition={{ duration: 0.9, ease: EASE }}
           className="mx-auto max-w-[740px] pt-1 text-center"
         >
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#2997ff]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#E5C687]">
             144 Keping · Putih Gading &amp; Abu Es
           </p>
           <h2 className="mt-2 font-sans text-[30px] font-semibold leading-[1.1] tracking-[-0.03em] text-white md:text-[42px]">
@@ -319,14 +319,14 @@ export default function MahjongTilesShowcase() {
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <a
               href="#katalog"
-              className="rounded-full bg-[#0071e3] px-6 py-2.5 text-[13px] font-medium text-white transition-colors duration-300 hover:bg-[#0077ed]"
+              className="rounded-full bg-[#D4B16A] px-6 py-2.5 text-[13px] font-medium text-[#14110D] transition-colors duration-300 hover:bg-[#E5C687]"
             >
               Selengkapnya
             </a>
             <button
               type="button"
               onClick={() => setPaused((p) => !p)}
-              className="rounded-full border border-[#2997ff] px-5 py-2.5 text-[13px] font-medium text-[#2997ff] transition-colors duration-300 hover:bg-[#0071e3] hover:text-white"
+              className="rounded-full border border-[#D4B16A] px-5 py-2.5 text-[13px] font-medium text-[#E5C687] transition-colors duration-300 hover:bg-[#D4B16A] hover:text-[#14110D]"
             >
               {paused ? "Putar Rotasi" : "Jeda Rotasi"}
             </button>
@@ -398,7 +398,7 @@ export default function MahjongTilesShowcase() {
         {/* Active Tile Clean Text Info & Navigation */}
         <div className="mt-2.5 flex flex-col items-center gap-4">
           <div className="px-4 py-2 text-center">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#2997ff]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#E5C687]">
               {activeTile.category}
             </p>
             <h3 className="mt-1 font-sans text-[20px] font-semibold text-white">
@@ -416,11 +416,10 @@ export default function MahjongTilesShowcase() {
                 type="button"
                 onClick={() => jumpTo(idx)}
                 aria-label={`Lihat ${t.name}`}
-                className={`h-1.5 rounded-full transition-all duration-300 ${
-                  idx === activeIdx
-                    ? "w-7 bg-[#0071e3]"
+                className={`h-1.5 rounded-full transition-all duration-300 ${idx === activeIdx
+                    ? "w-7 bg-[#D4B16A]"
                     : "w-1.5 bg-white/25 hover:bg-white/50"
-                }`}
+                  }`}
               />
             ))}
           </div>

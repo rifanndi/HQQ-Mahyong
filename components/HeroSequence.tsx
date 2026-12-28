@@ -520,16 +520,17 @@ export default function HeroSequence() {
 
           <div className="mt-4 flex flex-wrap items-center justify-center gap-3 md:mt-5">
             <a
-              href="#katalog"
-              className="rounded-full bg-[#0071e3] px-5 py-2 text-[14px] font-normal text-white transition-colors duration-300 hover:bg-[#0077ed]"
+              href="#konsultasi"
+              className="rounded-full border border-[#1C1B19] bg-[#1C1B19] px-5 py-2 text-[14px] font-medium text-white transition-colors duration-300 hover:border-[#32302C] hover:bg-[#32302C]"
             >
-              Selengkapnya
+              Konsultasi
             </a>
+
             <a
               href="#reservasi"
-              className="rounded-full border border-[#0071e3] px-5 py-2 text-[14px] font-normal text-[#0071e3] transition-colors duration-300 hover:bg-[#0071e3] hover:text-white"
+              className="rounded-full border border-[#D4B16A] bg-[#D4B16A] px-5 py-2 text-[14px] font-medium text-[#14110D] transition-colors duration-300 hover:border-[#E5C687] hover:bg-[#E5C687]"
             >
-              Beli
+              Reservasi
             </a>
           </div>
         </motion.div>

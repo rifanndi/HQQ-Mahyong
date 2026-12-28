@@ -173,7 +173,7 @@ function SequencePreview({ active }: { active: boolean }) {
           e.stopPropagation();
           setPlaying((p) => !p);
         }}
-        className="absolute bottom-3 right-3 z-20 rounded-full border border-white/20 bg-black/60 px-3 py-1 text-[10px] font-medium text-white/90 backdrop-blur-md hover:border-[#0071e3]"
+        className="absolute bottom-3 right-3 z-20 rounded-full border border-white/20 bg-black/60 px-3 py-1 text-[10px] font-medium text-white/90 backdrop-blur-md hover:border-[#D4B16A]"
       >
         {playing ? "Jeda" : "Putar"} · {String(frameIdx + 1).padStart(2, "0")}/{DEMO_COUNT}
       </button>
@@ -295,7 +295,7 @@ export default function ProductCatalog() {
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
         <div className="absolute -left-24 top-10 h-96 w-96 rounded-full bg-[#d6c7b2]/25 blur-[140px]" />
-        <div className="absolute right-0 top-1/3 h-[420px] w-[420px] rounded-full bg-[#bfd4ea]/25 blur-[140px]" />
+        <div className="absolute right-0 top-1/3 h-[420px] w-[420px] rounded-full bg-[#d4b16a]/20 blur-[140px]" />
         <div className="absolute bottom-28 left-1/3 h-80 w-80 rounded-full bg-[#2c2c30]/[0.06] blur-[140px]" />
         {/* Smooth top & bottom fade into adjacent sections so there is no hard seam */}
         <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#fbfbfd] to-transparent" />
@@ -317,20 +317,18 @@ export default function ProductCatalog() {
                 delay: (idx % 2) * 0.08,
                 ease: EASE,
               }}
-              className={`relative flex flex-col justify-between overflow-hidden rounded-[26px] pt-10 text-center transition-transform duration-500 md:pt-12 ${
-                isDark
+              className={`relative flex flex-col justify-between overflow-hidden rounded-[26px] pt-10 text-center transition-transform duration-500 md:pt-12 ${isDark
                   ? "liquid-glass bg-[#0e0e10]/85 text-white !shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_10px_28px_rgba(0,0,0,0.14)]"
                   : "liquid-glass-light !border !border-[#d2d2d7]/90 text-[#1d1d1f] !shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_8px_24px_rgba(0,0,0,0.04)]"
-              }`}
+                }`}
             >
               {/* Specular top glass sheen */}
               <div
                 aria-hidden="true"
-                className={`pointer-events-none absolute inset-x-0 top-0 h-24 ${
-                  isDark
+                className={`pointer-events-none absolute inset-x-0 top-0 h-24 ${isDark
                     ? "bg-gradient-to-b from-white/[0.08] to-transparent"
                     : "bg-gradient-to-b from-white/70 to-transparent"
-                }`}
+                  }`}
               />
 
               {/* Centered Apple-style Header + Pill Buttons */}
@@ -339,16 +337,14 @@ export default function ProductCatalog() {
                   {item.name}
                 </h3>
                 <p
-                  className={`mt-2 font-sans text-[15px] leading-[1.45] md:text-[17px] ${
-                    isDark ? "text-[#f5f5f7]/80" : "text-[#1d1d1f]/80"
-                  }`}
+                  className={`mt-2 font-sans text-[15px] leading-[1.45] md:text-[17px] ${isDark ? "text-[#f5f5f7]/80" : "text-[#1d1d1f]/80"
+                    }`}
                 >
                   {item.variant} · {formatIDR(item.price)}
                 </p>
                 <p
-                  className={`mt-1.5 text-[13px] leading-[1.5] ${
-                    isDark ? "text-[#a1a1a6]" : "text-[#6e6e73]"
-                  }`}
+                  className={`mt-1.5 text-[13px] leading-[1.5] ${isDark ? "text-[#a1a1a6]" : "text-[#6e6e73]"
+                    }`}
                 >
                   {item.dimensionsOpen} · {item.cycle} ({item.noise})
                 </p>
@@ -356,18 +352,17 @@ export default function ProductCatalog() {
                 <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
                   <a
                     href="#reservasi"
-                    className="rounded-full bg-[#0071e3] px-5 py-2 text-[13px] font-medium text-white shadow-[0_6px_18px_rgba(0,113,227,0.28)] transition-all duration-300 hover:bg-[#0077ed]"
+                    className="rounded-full bg-[#D4B16A] px-5 py-2 text-[13px] font-medium text-[#14110D] shadow-[0_6px_18px_rgba(212,177,106,0.28)] transition-all duration-300 hover:bg-[#E5C687]"
                   >
                     Konsultasi
                   </a>
                   <button
                     type="button"
                     onClick={() => openGlassdoor(item)}
-                    className={`rounded-full border px-5 py-2 text-[13px] font-medium backdrop-blur-md transition-all duration-300 ${
-                      isDark
-                        ? "border-white/25 bg-white/10 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] hover:border-[#2997ff] hover:bg-[#0071e3]"
-                        : "border-white/80 bg-white/60 text-[#0071e3] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_4px_14px_rgba(0,0,0,0.06)] hover:bg-[#0071e3] hover:text-white"
-                    }`}
+                    className={`rounded-full border px-5 py-2 text-[13px] font-medium backdrop-blur-md transition-all duration-300 ${isDark
+                        ? "border-white/25 bg-white/10 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] hover:border-[#D4B16A] hover:bg-[#D4B16A] hover:text-[#14110D]"
+                        : "border-[#D4B16A]/60 bg-white/60 text-[#8A6924] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_4px_14px_rgba(0,0,0,0.06)] hover:bg-[#D4B16A] hover:text-[#14110D]"
+                      }`}
                   >
                     Detail
                   </button>
@@ -377,9 +372,8 @@ export default function ProductCatalog() {
               {/* Clean Product Image Area */}
               <div className="relative z-10 mt-8 aspect-[16/10] w-full overflow-hidden px-4 pb-4 md:px-6 md:pb-6">
                 <div
-                  className={`h-full w-full overflow-hidden rounded-2xl border ${
-                    isDark ? "border-white/15" : "border-white/80 shadow-sm"
-                  }`}
+                  className={`h-full w-full overflow-hidden rounded-2xl border ${isDark ? "border-white/15" : "border-white/80 shadow-sm"
+                    }`}
                 >
                   {item.media === "sequence" ? (
                     <SequencePreview active />
@@ -428,16 +422,16 @@ export default function ProductCatalog() {
                       ? `min(96dvh, calc(60dvh + ${Math.abs(dragOffset)}px))`
                       : `min(98dvh, calc(96dvh + ${Math.abs(dragOffset) * 0.25}px))`
                     : sheetSnap === "expanded"
-                    ? "96dvh"
-                    : "60dvh",
+                      ? "96dvh"
+                      : "60dvh",
               }}
               exit={{ y: "100%" }}
               transition={
                 isDragging
                   ? { duration: 0 }
                   : prefersReduced
-                  ? { duration: 0 }
-                  : { type: "spring", stiffness: 340, damping: 34, mass: 0.85 }
+                    ? { duration: 0 }
+                    : { type: "spring", stiffness: 340, damping: 34, mass: 0.85 }
               }
               onPointerMove={(e) => handleDragMove(e.clientY)}
               onPointerUp={handleDragEnd}
@@ -523,11 +517,10 @@ export default function ProductCatalog() {
                           key={src}
                           type="button"
                           onClick={() => setGalleryIdx(i)}
-                          className={`h-14 w-18 shrink-0 snap-start overflow-hidden rounded-xl border-2 transition-all ${
-                            galleryIdx === i
+                          className={`h-14 w-18 shrink-0 snap-start overflow-hidden rounded-xl border-2 transition-all ${galleryIdx === i
                               ? "border-[#1d1d1f] shadow-sm"
                               : "border-transparent opacity-60 hover:opacity-95"
-                          }`}
+                            }`}
                         >
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img

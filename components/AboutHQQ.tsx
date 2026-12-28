@@ -37,7 +37,7 @@ export default function AboutHQQ() {
             transition={{ duration: 0.9, ease: EASE }}
             className="flex flex-col items-center lg:col-span-5 lg:items-start"
           >
-            <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#0071e3]">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#9A742B]">
               Tentang Kami
             </p>
             <div className="pt-5 lg:flex lg:w-full lg:flex-1 lg:items-center lg:justify-center lg:pt-6">
@@ -88,7 +88,7 @@ export default function AboutHQQ() {
               transition={{ duration: 0.8, delay: idx * 0.08, ease: EASE }}
               className="rounded-3xl border border-black/[0.06] bg-[#f5f5f7] p-6 md:p-8"
             >
-              <span className="font-sans text-[12px] font-semibold tracking-[0.14em] text-[#0071e3] tabular-nums">
+              <span className="font-sans text-[12px] font-semibold tracking-[0.14em] text-[#9A742B] tabular-nums">
                 {pillar.number}
               </span>
               <h3 className="mt-3 font-sans text-[21px] font-semibold text-[#1d1d1f]">

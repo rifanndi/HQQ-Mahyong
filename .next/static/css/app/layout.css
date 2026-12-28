@@ -1449,10 +1449,6 @@ video {
 .\!border-\[\#d2d2d7\]\/90 {
   border-color: rgb(210 210 215 / 0.9) !important;
 }
-.border-\[\#0071e3\] {
-  --tw-border-opacity: 1;
-  border-color: rgb(0 113 227 / var(--tw-border-opacity, 1));
-}
 .border-\[\#1d1d1f\] {
   --tw-border-opacity: 1;
   border-color: rgb(29 29 31 / var(--tw-border-opacity, 1));
@@ -1466,6 +1462,10 @@ video {
 }
 .border-\[\#3E4A59\]\/80 {
   border-color: rgb(62 74 89 / 0.8);
+}
+.border-\[\#C6A25A\] {
+  --tw-border-opacity: 1;
+  border-color: rgb(198 162 90 / var(--tw-border-opacity, 1));
 }
 .border-black\/10 {
   border-color: rgb(0 0 0 / 0.1);
@@ -1518,6 +1518,17 @@ video {
 }
 .border-white\/\[0\.16\] {
   border-color: rgb(255 255 255 / 0.16);
+}
+.border-\[\#D4B16A\] {
+  --tw-border-opacity: 1;
+  border-color: rgb(212 177 106 / var(--tw-border-opacity, 1));
+}
+.border-\[\#1C1B19\] {
+  --tw-border-opacity: 1;
+  border-color: rgb(28 27 25 / var(--tw-border-opacity, 1));
+}
+.border-\[\#D4B16A\]\/60 {
+  border-color: rgb(212 177 106 / 0.6);
 }
 .bg-\[\#0071e3\] {
   --tw-bg-opacity: 1;
@@ -1637,6 +1648,31 @@ video {
 }
 .bg-white\/80 {
   background-color: rgb(255 255 255 / 0.8);
+}
+.bg-\[\#D4B16A\] {
+  --tw-bg-opacity: 1;
+  background-color: rgb(212 177 106 / var(--tw-bg-opacity, 1));
+}
+.bg-\[\#1C1B19\] {
+  --tw-bg-opacity: 1;
+  background-color: rgb(28 27 25 / var(--tw-bg-opacity, 1));
+}
+.bg-\[\#9A742B\] {
+  --tw-bg-opacity: 1;
+  background-color: rgb(154 116 43 / var(--tw-bg-opacity, 1));
+}
+.bg-\[\#D4B16A\]\/20 {
+  background-color: rgb(212 177 106 / 0.2);
+}
+.bg-\[\#E5C687\] {
+  --tw-bg-opacity: 1;
+  background-color: rgb(229 198 135 / var(--tw-bg-opacity, 1));
+}
+.bg-\[\#E5C687\]\/20 {
+  background-color: rgb(229 198 135 / 0.2);
+}
+.bg-\[\#d4b16a\]\/20 {
+  background-color: rgb(212 177 106 / 0.2);
 }
 .bg-gradient-to-b {
   background-image: linear-gradient(to bottom, var(--tw-gradient-stops));
@@ -1883,6 +1919,9 @@ video {
 }
 .pt-\[128px\] {
   padding-top: 128px;
+}
+.pt-\[84px\] {
+  padding-top: 84px;
 }
 .text-left {
   text-align: left;
@@ -2152,6 +2191,10 @@ video {
   --tw-text-opacity: 1;
   color: rgb(156 122 66 / var(--tw-text-opacity, 1));
 }
+.text-\[\#E5C687\] {
+  --tw-text-opacity: 1;
+  color: rgb(229 198 135 / var(--tw-text-opacity, 1));
+}
 .text-\[\#a1a1a6\] {
   --tw-text-opacity: 1;
   color: rgb(161 161 166 / var(--tw-text-opacity, 1));
@@ -2225,6 +2268,22 @@ video {
 }
 .text-white\/90 {
   color: rgb(255 255 255 / 0.9);
+}
+.text-\[\#14110D\] {
+  --tw-text-opacity: 1;
+  color: rgb(20 17 13 / var(--tw-text-opacity, 1));
+}
+.text-\[\#7A5919\] {
+  --tw-text-opacity: 1;
+  color: rgb(122 89 25 / var(--tw-text-opacity, 1));
+}
+.text-\[\#9A742B\] {
+  --tw-text-opacity: 1;
+  color: rgb(154 116 43 / var(--tw-text-opacity, 1));
+}
+.text-\[\#8A6924\] {
+  --tw-text-opacity: 1;
+  color: rgb(138 105 36 / var(--tw-text-opacity, 1));
 }
 .underline-offset-2 {
   text-underline-offset: 2px;
@@ -2326,6 +2385,11 @@ video {
 .shadow-sm {
   --tw-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   --tw-shadow-colored: 0 1px 2px 0 var(--tw-shadow-color);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+.shadow-\[0_6px_18px_rgba\(212\2c 177\2c 106\2c 0\.28\)\] {
+  --tw-shadow: 0 6px 18px rgba(212,177,106,0.28);
+  --tw-shadow-colored: 0 6px 18px var(--tw-shadow-color);
   box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
 }
 .blur {
@@ -2602,9 +2666,28 @@ video {
   border-color: rgb(41 151 255 / var(--tw-border-opacity, 1));
 }
 
+.hover\:border-\[\#D4B16A\]:hover {
+  --tw-border-opacity: 1;
+  border-color: rgb(212 177 106 / var(--tw-border-opacity, 1));
+}
+
 .hover\:border-brass:hover {
   --tw-border-opacity: 1;
   border-color: rgb(201 160 92 / var(--tw-border-opacity, 1));
+}
+
+.hover\:border-\[\#E5C687\]:hover {
+  --tw-border-opacity: 1;
+  border-color: rgb(229 198 135 / var(--tw-border-opacity, 1));
+}
+
+.hover\:border-\[\#32302C\]:hover {
+  --tw-border-opacity: 1;
+  border-color: rgb(50 48 44 / var(--tw-border-opacity, 1));
+}
+
+.hover\:border-\[\#D4B16A\]\/55:hover {
+  border-color: rgb(212 177 106 / 0.55);
 }
 
 .hover\:bg-\[\#0071e3\]:hover {
@@ -2625,6 +2708,11 @@ video {
 .hover\:bg-\[\#333336\]:hover {
   --tw-bg-opacity: 1;
   background-color: rgb(51 51 54 / var(--tw-bg-opacity, 1));
+}
+
+.hover\:bg-\[\#D4B16A\]:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(212 177 106 / var(--tw-bg-opacity, 1));
 }
 
 .hover\:bg-black\/10:hover {
@@ -2661,6 +2749,16 @@ video {
   background-color: rgb(255 255 255 / 0.5);
 }
 
+.hover\:bg-\[\#E5C687\]:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(229 198 135 / var(--tw-bg-opacity, 1));
+}
+
+.hover\:bg-\[\#32302C\]:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(50 48 44 / var(--tw-bg-opacity, 1));
+}
+
 .hover\:text-\[\#060606\]:hover {
   --tw-text-opacity: 1;
   color: rgb(6 6 6 / var(--tw-text-opacity, 1));
@@ -2669,6 +2767,11 @@ video {
 .hover\:text-\[\#111111\]:hover {
   --tw-text-opacity: 1;
   color: rgb(17 17 17 / var(--tw-text-opacity, 1));
+}
+
+.hover\:text-\[\#14110D\]:hover {
+  --tw-text-opacity: 1;
+  color: rgb(20 17 13 / var(--tw-text-opacity, 1));
 }
 
 .hover\:text-\[\#1d1d1f\]:hover {
@@ -2689,6 +2792,11 @@ video {
 .hover\:text-white:hover {
   --tw-text-opacity: 1;
   color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+}
+
+.hover\:text-\[\#E5C687\]:hover {
+  --tw-text-opacity: 1;
+  color: rgb(229 198 135 / var(--tw-text-opacity, 1));
 }
 
 .hover\:underline:hover {
@@ -2837,12 +2945,24 @@ video {
     padding-top: 142px;
   }
 
+  .sm\:pt-\[96px\] {
+    padding-top: 96px;
+  }
+
   .sm\:text-\[12px\] {
     font-size: 12px;
   }
 
   .sm\:text-\[48px\] {
     font-size: 48px;
+  }
+
+  .sm\:text-\[17px\] {
+    font-size: 17px;
+  }
+
+  .sm\:text-\[46px\] {
+    font-size: 46px;
   }
 }
 
@@ -3208,6 +3328,10 @@ video {
   .md\:text-\[60px\] {
     font-size: 60px;
   }
+
+  .md\:text-\[20px\] {
+    font-size: 20px;
+  }
 }
 
 @media (min-width: 1024px) {
@@ -3343,6 +3467,10 @@ video {
 
   .lg\:pt-\[98px\] {
     padding-top: 98px;
+  }
+
+  .lg\:pt-\[86px\] {
+    padding-top: 86px;
   }
 
   .lg\:text-left {
