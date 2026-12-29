@@ -16,10 +16,9 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const prefersReduced = useReducedMotion();
 
-  // Track active section and detect if navbar/dropdown sits over a dark section
   useEffect(() => {
     const sectionIds = NAV_LINKS.map((l) => l.href.slice(1));
-    const darkIds = ["kartu-mahjong"];
+    const darkIds = ["kartu-mahjong", "mekanisme"];
 
     const onScroll = () => {
       const scrollPos = window.scrollY + 140;
@@ -37,7 +36,7 @@ export default function Navbar() {
         const el = document.getElementById(id);
         if (el) {
           const rect = el.getBoundingClientRect();
-          if (rect.top <= 96 && rect.bottom >= 48) {
+          if (rect.top <= 104 && rect.bottom >= 44) {
             darkHit = true;
             break;
           }
@@ -72,12 +71,12 @@ export default function Navbar() {
   }, [menuOpen]);
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-4 pt-3 md:px-8 md:pt-4">
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-[70] isolate px-4 pt-3 md:px-8 md:pt-4">
       <nav
         aria-label="Navigasi utama"
-        className={`pointer-events-auto relative z-50 mx-auto flex h-14 max-w-[1060px] items-center justify-between rounded-full border px-5 backdrop-blur-2xl backdrop-saturate-[180%] transition-colors duration-300 md:h-16 md:px-8 ${overDark
-          ? "border-white/[0.16] bg-[#161618]/65 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_10px_34px_rgba(0,0,0,0.4)]"
-          : "border-black/[0.1] bg-[#c8c5be]/65 text-[#1d1d1f] shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_10px_34px_rgba(0,0,0,0.1)]"
+        className={`pointer-events-auto relative z-[70] mx-auto flex h-14 max-w-[1060px] items-center justify-between rounded-full border px-5 backdrop-blur-2xl backdrop-saturate-[180%] transition-colors duration-300 md:h-16 md:px-8 ${overDark
+            ? "border-white/[0.18] bg-[#161618]/85 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_12px_36px_rgba(0,0,0,0.5)]"
+            : "border-black/[0.12] bg-[#d4d1ca]/88 text-[#1d1d1f] shadow-[inset_0_1px_0_rgba(255,255,255,0.82),0_12px_36px_rgba(0,0,0,0.12)]"
           }`}
       >
         {/* Left: Logo + HQQ */}
@@ -110,12 +109,12 @@ export default function Navbar() {
                   href={item.href}
                   onClick={() => setActiveHref(item.href)}
                   className={`relative inline-flex items-center rounded-full px-4 py-1.5 text-[13.5px] transition-colors ${overDark
-                    ? isActive
-                      ? "font-semibold text-[#FFF6E0]"
-                      : "font-medium text-white/75 hover:text-white"
-                    : isActive
-                      ? "font-semibold text-[#4A3512]"
-                      : "font-medium text-[#1d1d1f]/70 hover:text-[#1d1d1f]"
+                      ? isActive
+                        ? "font-semibold text-[#FFF6E0]"
+                        : "font-medium text-white/75 hover:text-white"
+                      : isActive
+                        ? "font-semibold text-[#4A3512]"
+                        : "font-medium text-[#1d1d1f]/70 hover:text-[#1d1d1f]"
                     }`}
                 >
                   {isActive && (
@@ -126,8 +125,8 @@ export default function Navbar() {
                         ease: [0.22, 1, 0.36, 1],
                       }}
                       className={`absolute inset-0 rounded-full backdrop-blur-md ${overDark
-                        ? "border border-[#E5C687]/45 bg-gradient-to-b from-[#E5C687]/32 via-[#C9A05C]/20 to-[#9A7432]/15 shadow-[inset_0_1px_0_rgba(255,243,214,0.45),0_4px_16px_rgba(201,160,92,0.22)]"
-                        : "border border-[#C9A05C]/45 bg-gradient-to-b from-[#F5E3B8]/70 via-[#E5C687]/45 to-[#C9A05C]/28 shadow-[inset_0_1px_0_rgba(255,250,235,0.9),0_3px_12px_rgba(180,136,64,0.18)]"
+                          ? "border border-[#E5C687]/45 bg-gradient-to-b from-[#E5C687]/32 via-[#C9A05C]/20 to-[#9A7432]/15 shadow-[inset_0_1px_0_rgba(255,243,214,0.45),0_4px_16px_rgba(201,160,92,0.22)]"
+                          : "border border-[#C9A05C]/45 bg-gradient-to-b from-[#F5E3B8]/70 via-[#E5C687]/45 to-[#C9A05C]/28 shadow-[inset_0_1px_0_rgba(255,250,235,0.9),0_3px_12px_rgba(180,136,64,0.18)]"
                         }`}
                     />
                   )}
@@ -148,8 +147,8 @@ export default function Navbar() {
           aria-controls="mobile-nav-drawer"
           aria-label={menuOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
           className={`-mr-1 flex h-10 w-10 items-center justify-center rounded-full transition-colors md:hidden ${overDark
-            ? "text-white hover:bg-white/10"
-            : "text-[#1d1d1f] hover:bg-black/[0.05]"
+              ? "text-white hover:bg-white/10"
+              : "text-[#1d1d1f] hover:bg-black/[0.05]"
             }`}
         >
           <span className="relative flex h-4 w-5 flex-col items-center justify-center">
@@ -180,7 +179,7 @@ export default function Navbar() {
               transition={{ duration: prefersReduced ? 0 : 0.2 }}
               onClick={() => setMenuOpen(false)}
               aria-hidden="true"
-              className="pointer-events-auto fixed inset-0 z-40 bg-black/20 backdrop-blur-[2px] md:hidden"
+              className="pointer-events-auto fixed inset-0 z-[60] bg-black/25 backdrop-blur-[2px] md:hidden"
             />
 
             <motion.div
@@ -192,9 +191,9 @@ export default function Navbar() {
                 duration: prefersReduced ? 0 : 0.24,
                 ease: [0.22, 1, 0.36, 1],
               }}
-              className={`pointer-events-auto relative z-50 mx-auto mt-2 max-w-[1060px] overflow-hidden rounded-3xl border p-3 backdrop-blur-2xl backdrop-saturate-[180%] transition-colors duration-300 md:hidden ${overDark
-                ? "border-white/[0.16] bg-[#161618]/72 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_18px_40px_rgba(0,0,0,0.45)]"
-                : "border-black/[0.1] bg-[#c8c5be]/80 text-[#1d1d1f] shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_18px_40px_rgba(0,0,0,0.14)]"
+              className={`pointer-events-auto relative z-[70] mx-auto mt-2 max-w-[1060px] overflow-hidden rounded-3xl border p-3 backdrop-blur-2xl backdrop-saturate-[180%] transition-colors duration-300 md:hidden ${overDark
+                  ? "border-white/[0.18] bg-[#161618]/88 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_18px_40px_rgba(0,0,0,0.5)]"
+                  : "border-black/[0.12] bg-[#d4d1ca]/92 text-[#1d1d1f] shadow-[inset_0_1px_0_rgba(255,255,255,0.82),0_18px_40px_rgba(0,0,0,0.16)]"
                 }`}
             >
               <ul className="flex flex-col gap-1">
@@ -209,12 +208,12 @@ export default function Navbar() {
                           setMenuOpen(false);
                         }}
                         className={`flex min-h-[44px] items-center justify-between rounded-2xl px-4 py-2.5 text-[15px] transition-colors ${overDark
-                          ? isActive
-                            ? "border border-[#E5C687]/40 bg-gradient-to-r from-[#E5C687]/25 to-[#C9A05C]/15 font-semibold text-[#FFF6E0] shadow-[inset_0_1px_0_rgba(255,243,214,0.3)]"
-                            : "font-medium text-white/90 hover:bg-white/10"
-                          : isActive
-                            ? "border border-[#C9A05C]/40 bg-gradient-to-r from-[#F5E3B8]/65 to-[#E5C687]/35 font-semibold text-[#4A3512] shadow-[inset_0_1px_0_rgba(255,250,235,0.85)]"
-                            : "font-medium text-[#1d1d1f]/85 hover:bg-black/[0.05]"
+                            ? isActive
+                              ? "border border-[#E5C687]/40 bg-gradient-to-r from-[#E5C687]/25 to-[#C9A05C]/15 font-semibold text-[#FFF6E0] shadow-[inset_0_1px_0_rgba(255,243,214,0.3)]"
+                              : "font-medium text-white/90 hover:bg-white/10"
+                            : isActive
+                              ? "border border-[#C9A05C]/40 bg-gradient-to-r from-[#F5E3B8]/65 to-[#E5C687]/35 font-semibold text-[#4A3512] shadow-[inset_0_1px_0_rgba(255,250,235,0.85)]"
+                              : "font-medium text-[#1d1d1f]/85 hover:bg-black/[0.05]"
                           }`}
                       >
                         <span>{item.label}</span>
