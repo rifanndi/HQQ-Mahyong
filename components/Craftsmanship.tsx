@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import SkeletonImage from "./SkeletonImage";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -13,354 +12,523 @@ type CraftCard = {
   subtitle: string;
   description: string;
   src: string;
+  fallbackSrc: string;
   alt: string;
 };
 
 const CRAFT_CARDS: CraftCard[] = [
   {
     code: "01",
-    title: "Jalur Ubin & Modul Tanam",
-    material: "Putih gading / abu-abu es & kain gelap",
-    subtitle:
-      "Keheningan adalah ukuran pertama dari kualitas sebuah meja otomatis.",
+    title: "Besi & Rangka",
+    material: "Baja anodized & rel grafit",
+    subtitle: "Struktur inti kaku yang meredam getaran sejak putaran pertama.",
     description:
-      "Di bagian tengah, modul kontrol melingkar dipasang rata dengan bidang kain tanpa bibir menonjol. Cincin tipis kuningan hangat menjadi satu-satunya garis penanda visual di tengah bidang gelap, sehingga tangan menemukan tombol tanpa harus mencari.",
-    src: "/images/craftsmanship-tiles.png",
-    alt: "Susunan ubin mahjong putih gading dan abu-abu es di atas kain abu-abu arang di samping dial kontrol melingkar",
+      "Rangka dalam menggunakan profil baja dan aluminium anodized presisi tinggi dengan jalur pengangkat empat sisi yang sejajar, menjaga meja tetap stabil tanpa bunyi logam berlebih.",
+    src: "/images/craftsmanship-mechanism.png",
+    fallbackSrc: "/sequence/table-demo/frame-001.webp",
+    alt: "Rangka besi dan engsel baja anodized gelap pada meja mahjong otomatis",
   },
   {
     code: "02",
-    title: "Engsel & Pedestal Pengunci",
-    material: "Baja gelap & kuningan",
-    subtitle: "Lipatan yang tidak mengorbankan kekokohan rangka.",
+    title: "Kayu Pir & Walnut",
+    material: "Veneer serat lurus & tepi tertutup",
+    subtitle: "Kehangatan serat kayu yang diputus tegas oleh sudut grafit.",
     description:
-      "Pedestal tengah berpusat rendah bertumpu pada empat roda pengunci hitam matte. Setelah posisi ditemukan di ruang tamu atau ruang baca, satu tekanan kaki mengunci meja pada lantai marmer maupun kayu solid tanpa bergeser sedikit pun sepanjang malam.",
-    src: "/images/craftsmanship-mechanism.png",
-    alt: "Engsel lipat baja anodized gelap dengan bantalan kuningan dan pedestal roda pengunci hitam matte",
+      "Panel kabinet memadukan Kayu Pir Perak dan Walnut Espresso berpori tertutup dengan toleransi ± 1,5 mm, memberi karakter furnitur ruang tamu modern.",
+    src: "/images/macro-pearwood.png",
+    fallbackSrc: "/images/craftsmanship-tiles.png",
+    alt: "Detail serat Kayu Pir Perak bertemu sudut grafit gelap",
   },
   {
     code: "03",
-    title: "Serat Kayu Pir & Trim Grafit",
-    material: "Veneer serat lurus & aluminium anodized",
-    subtitle: "Kehangatan serat kayu yang diputus tegas oleh sudut grafit.",
+    title: "Karpet Wol Arang",
+    material: "Wol felt matte anti-pantul",
+    subtitle: "Permukaan lembut yang menyerap pantulan ubin dan cahaya.",
     description:
-      "Panel kabinet dibalut veneer Kayu Pir Perak dan Walnut Espresso berpori tertutup dengan toleransi ± 1,5 mm, dipadukan bumper sudut grafit gelap matte agar tahan benturan ringan tanpa pantulan cahaya.",
-    src: "/images/macro-pearwood.png",
-    alt: "Detail serat Kayu Pir Perak bertemu sudut aluminium anodized grafit gelap",
+      "Bidang permainan dilapisi wol felt tenun padat berwarna abu-abu arang agar ubin meluncur halus, tidak silau di bawah lampu ruang, dan nyaman disentuh.",
+    src: "/sequence/table-demo/frame-001.webp",
+    fallbackSrc: "/images/craftsmanship-tiles.png",
+    alt: "Permukaan karpet wol abu-abu arang matte dengan modul kontrol tanam",
   },
   {
     code: "04",
-    title: "Dial Kontrol & Empat Jalur",
-    material: "Wol felt abu-abu arang matte",
-    subtitle: "Empat dinding ubin naik serempak di bawah 46 dB.",
+    title: "Roda & Engsel",
+    material: "Bantalan kuningan & caster pengunci",
+    subtitle: "Lipatan yang tidak mengorbankan kekokohan rangka.",
     description:
-      "Bidang permainan dilapisi wol felt tenun padat anti-pantul yang menyerap energi tumbukan ubin, bekerja bersama motor brushed-less terisolasi karet untuk menjaga percakapan ruang tetap tenang.",
-    src: "/sequence/table-demo/frame-001.webp",
-    alt: "Modul kontrol melingkar tanam dan empat jalur pengangkatan ubin otomatis",
+      "Engsel lipat CNC dengan bantalan kuningan dipadukan empat roda pengunci hitam matte—mudah digeser saat merapikan ruang, lalu terkunci rapat saat dipakai.",
+    src: "/images/craftsmanship-mechanism.png",
+    fallbackSrc: "/sequence/table-demo/frame-001.webp",
+    alt: "Engsel lipat dengan bantalan kuningan dan pedestal roda pengunci",
+  },
+  {
+    code: "05",
+    title: "Keramik / Ubin",
+    material: "Komposit gading & punggung abu es",
+    subtitle: "Presisi bobot dan ukiran yang konsisten di seluruh 144 keping.",
+    description:
+      "Setiap ubin dikalibrasi ukuran dan magnetiknya agar penyortiran otomatis berjalan cepat tanpa macet, dengan kontras karakter yang jelas di berbagai pencahayaan.",
+    src: "/images/craftsmanship-tiles.png",
+    fallbackSrc: "/images/macro-pearwood.png",
+    alt: "Susunan ubin mahjong putih gading dan abu-abu es di atas kain gelap",
+  },
+  {
+    code: "06",
+    title: "Plastik & Trim",
+    material: "Polimer bumper & housing sensor",
+    subtitle: "Perlindungan sudut dan insulasi jalur yang tahan aus.",
+    description:
+      "Komponen bumper sudut, panduan rel, dan rumah modul memakai polimer rekayasa berdensitas tinggi untuk menahan benturan ringan serta menjaga isolasi akustik.",
+    src: "/images/macro-pearwood.png",
+    fallbackSrc: "/sequence/table-demo/frame-001.webp",
+    alt: "Detail bumper sudut polimer dan trim grafit pada meja otomatis",
   },
 ];
 
+function mod(n: number, m: number) {
+  return ((n % m) + m) % m;
+}
+
+function shortestDelta(from: number, to: number, len: number) {
+  let d = mod(to - from, len);
+  if (d > len / 2) d -= len;
+  return d;
+}
+
+function easeGlide(t: number) {
+  return 1 - Math.pow(1 - t, 3.2);
+}
+
+function CraftImage({
+  src,
+  fallbackSrc,
+  alt,
+  className,
+}: {
+  src: string;
+  fallbackSrc: string;
+  alt: string;
+  className?: string;
+}) {
+  const [imgSrc, setImgSrc] = useState(src);
+
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={imgSrc}
+      alt={alt}
+      loading="eager"
+      decoding="async"
+      draggable={false}
+      onError={() => {
+        if (imgSrc !== fallbackSrc) setImgSrc(fallbackSrc);
+      }}
+      className={className}
+    />
+  );
+}
+
 export default function Craftsmanship() {
-  const [activeCode, setActiveCode] = useState<string | null>(null);
-  const [hoveredCode, setHoveredCode] = useState<string | null>(null);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [isInteracting, setIsInteracting] = useState(false);
   const prefersReduced = useReducedMotion();
+  const len = CRAFT_CARDS.length;
 
-  const trackRef = useRef<HTMLDivElement | null>(null);
-  const isPointerDownRef = useRef(false);
-  const dragStartXRef = useRef(0);
-  const scrollStartLeftRef = useRef(0);
-  const hasDraggedRef = useRef(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [openDetailCode, setOpenDetailCode] = useState<string | null>(null);
+  const [isPaused, setIsPaused] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
 
-  const toggleCard = (code: string) => {
-    if (hasDraggedRef.current) return;
-    setActiveCode((prev) => (prev === code ? null : code));
-  };
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const veilRefs = useRef<(HTMLDivElement | null)[]>([]);
 
-  const scrollToSlide = (index: number) => {
-    const track = trackRef.current;
-    if (!track) return;
-    const clamped =
-      ((index % CRAFT_CARDS.length) + CRAFT_CARDS.length) % CRAFT_CARDS.length;
-    const cardEl = track.children[clamped] as HTMLElement | undefined;
-    if (!cardEl) return;
-    track.scrollTo({
-      left: cardEl.offsetLeft - track.offsetLeft,
-      behavior: "smooth",
-    });
-    setActiveIndex(clamped);
-  };
+  const posRef = useRef(0);
+  const glideDurationRef = useRef(0.46);
+  const animRef = useRef<{
+    mode: "hold" | "glide";
+    elapsed: number;
+    from: number;
+    to: number;
+  }>({
+    mode: "hold",
+    elapsed: 0,
+    from: 0,
+    to: 0,
+  });
 
-  // Smooth continuous infinite marquee to the left (pauses when off-screen or interacting)
+  const dragRef = useRef<{
+    active: boolean;
+    startX: number;
+    startPos: number;
+    moved: boolean;
+  }>({
+    active: false,
+    startX: 0,
+    startPos: 0,
+    moved: false,
+  });
+
   useEffect(() => {
-    if (prefersReduced) return;
-    const track = trackRef.current;
-    if (!track) return;
+    const mq = window.matchMedia("(max-width: 767px)");
+    const sync = () => setIsMobile(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  // 5 kartu terlihat di laptop (tengah + 2 kiri + 2 kanan), 3 kartu di HP
+  const applyTransforms = (pos: number, mobile: boolean) => {
+    const spacingX = mobile ? 142 : 210;
+
+    for (let i = 0; i < len; i++) {
+      const el = cardRefs.current[i];
+      const veil = veilRefs.current[i];
+      if (!el) continue;
+
+      let d = i - mod(pos, len);
+      if (d > len / 2) d -= len;
+      if (d < -len / 2) d += len;
+
+      const absD = Math.abs(d);
+      const maxReach = mobile ? 1.35 : 2.35;
+      const isVisible = absD <= maxReach;
+
+      const translateX = d * spacingX;
+      const scaleX = Math.max(0.62, 1 - absD * (mobile ? 0.14 : 0.14));
+      const scaleY = Math.max(0.52, 1 - absD * (mobile ? 0.22 : 0.18));
+      const translateY = absD * (mobile ? 16 : 16);
+
+      let opacity = 0;
+      if (isVisible) {
+        if (mobile) {
+          opacity = absD <= 1 ? 1 - absD * 0.36 : Math.max(0, 1 - (absD - 1) * 2.5) * 0.64;
+        } else if (absD <= 1) {
+          opacity = 1 - absD * 0.22;
+        } else if (absD <= 2) {
+          opacity = 0.78 - (absD - 1) * 0.42;
+        } else {
+          opacity = Math.max(0, 0.36 * (1 - (absD - 2) / 0.35));
+        }
+      }
+
+      const zIndex = Math.round(60 - absD * 14);
+
+      el.style.opacity = String(opacity);
+      el.style.pointerEvents = absD < 0.95 ? "auto" : "none";
+      el.style.zIndex = String(zIndex);
+      el.style.transform = `translate3d(${translateX}px, ${translateY}px, 0) scale(${scaleX}, ${scaleY})`;
+
+      if (veil) {
+        const veilOpacity = Math.min(0.62, Math.max(0, (absD - 0.12) * 0.28));
+        veil.style.opacity = String(veilOpacity);
+      }
+    }
+  };
+
+  const glideToIndex = (targetIdx: number, duration = 0.44) => {
+    const wrappedTarget = mod(targetIdx, len);
+    const current = mod(posRef.current, len);
+    const delta = shortestDelta(current, wrappedTarget, len);
+
+    animRef.current = {
+      mode: "glide",
+      elapsed: 0,
+      from: current,
+      to: current + delta,
+    };
+    glideDurationRef.current = duration;
+    setActiveIndex(wrappedTarget);
+  };
+
+  useEffect(() => {
+    applyTransforms(posRef.current, isMobile);
+  }, [isMobile]);
+
+  useEffect(() => {
+    if (prefersReduced) {
+      applyTransforms(activeIndex, isMobile);
+      return;
+    }
 
     let rafId = 0;
     let lastTime = performance.now();
     let inView = true;
-    const speedPxPerSec = 42;
+    let lastReportedIdx = activeIndex;
+
+    const HOLD_DURATION = 1.3;
+    const DEFAULT_GLIDE = 0.46;
 
     const tick = (now: number) => {
       if (!inView) {
         rafId = 0;
         return;
       }
+
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
-      const paused =
-        activeCode !== null || hoveredCode !== null || isInteracting;
+      const paused = isPaused || openDetailCode !== null || dragRef.current.active;
+      const st = animRef.current;
 
-      if (!paused && track.scrollWidth > track.clientWidth) {
-        const halfWidth = track.scrollWidth / 2;
-        track.scrollLeft += speedPxPerSec * dt;
-        if (track.scrollLeft >= halfWidth) {
-          track.scrollLeft -= halfWidth;
+      if (!paused) {
+        st.elapsed += dt;
+
+        if (st.mode === "hold") {
+          if (st.elapsed >= HOLD_DURATION) {
+            const base = mod(posRef.current, len);
+            const nextNearest = Math.round(base) + 1;
+            st.mode = "glide";
+            st.elapsed = 0;
+            st.from = base;
+            st.to = nextNearest;
+            glideDurationRef.current = DEFAULT_GLIDE;
+          }
+        } else {
+          const dur = Math.max(0.18, glideDurationRef.current);
+          const t = Math.min(1, st.elapsed / dur);
+          const eased = easeGlide(t);
+          const currentPos = mod(st.from + (st.to - st.from) * eased, len);
+          posRef.current = currentPos;
+          applyTransforms(currentPos, isMobile);
+
+          const nearestIdx = mod(Math.round(currentPos), len);
+          if (nearestIdx !== lastReportedIdx) {
+            lastReportedIdx = nearestIdx;
+            setActiveIndex(nearestIdx);
+          }
+
+          if (t >= 1) {
+            const settled = mod(st.to, len);
+            posRef.current = settled;
+            applyTransforms(settled, isMobile);
+            lastReportedIdx = settled;
+            setActiveIndex(settled);
+            st.mode = "hold";
+            st.elapsed = 0;
+            st.from = settled;
+            st.to = settled;
+          }
         }
       }
 
       rafId = requestAnimationFrame(tick);
     };
 
-    const obs = new IntersectionObserver(
-      ([entry]) => {
-        inView = entry.isIntersecting;
-        if (inView && rafId === 0) {
-          lastTime = performance.now();
-          rafId = requestAnimationFrame(tick);
-        }
-      },
-      { rootMargin: "120px" }
-    );
-    obs.observe(track);
+    const stage = stageRef.current;
+    const obs = stage
+      ? new IntersectionObserver(
+        ([entry]) => {
+          inView = entry.isIntersecting;
+          if (inView && rafId === 0) {
+            lastTime = performance.now();
+            rafId = requestAnimationFrame(tick);
+          }
+        },
+        { rootMargin: "120px" }
+      )
+      : null;
 
+    if (stage && obs) obs.observe(stage);
     rafId = requestAnimationFrame(tick);
+
     return () => {
       cancelAnimationFrame(rafId);
-      obs.disconnect();
+      obs?.disconnect();
     };
-  }, [activeCode, hoveredCode, isInteracting, prefersReduced]);
-
-  const handleTrackScroll = () => {
-    const track = trackRef.current;
-    if (!track) return;
-
-    // Seamless wrap-around during manual scroll/drag
-    const halfWidth = track.scrollWidth / 2;
-    if (halfWidth > 0) {
-      if (track.scrollLeft >= halfWidth) {
-        track.scrollLeft -= halfWidth;
-      } else if (track.scrollLeft <= 1 && isInteracting) {
-        track.scrollLeft += halfWidth;
-      }
-    }
-
-    const children = Array.from(track.children) as HTMLElement[];
-    if (children.length === 0) return;
-
-    let closestIdx = 0;
-    let minDiff = Infinity;
-    for (let i = 0; i < CRAFT_CARDS.length; i++) {
-      const diff = Math.abs(
-        children[i].offsetLeft - track.offsetLeft - (track.scrollLeft % halfWidth)
-      );
-      if (diff < minDiff) {
-        minDiff = diff;
-        closestIdx = i;
-      }
-    }
-    setActiveIndex(closestIdx);
-  };
+  }, [isPaused, openDetailCode, isMobile, prefersReduced, len]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== "mouse") return;
-    const track = trackRef.current;
-    if (!track) return;
-    setIsInteracting(true);
-    isPointerDownRef.current = true;
-    hasDraggedRef.current = false;
-    dragStartXRef.current = e.clientX;
-    scrollStartLeftRef.current = track.scrollLeft;
+    dragRef.current = {
+      active: true,
+      startX: e.clientX,
+      startPos: posRef.current,
+      moved: false,
+    };
+    setIsPaused(true);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isPointerDownRef.current) return;
-    const track = trackRef.current;
-    if (!track) return;
-    const dx = e.clientX - dragStartXRef.current;
-    if (Math.abs(dx) > 6) {
-      hasDraggedRef.current = true;
-    }
-    track.scrollLeft = scrollStartLeftRef.current - dx;
+    const g = dragRef.current;
+    if (!g.active) return;
+    const dx = e.clientX - g.startX;
+    if (Math.abs(dx) > 6) g.moved = true;
+
+    const pxPerCard = isMobile ? 160 : 230;
+    const nextPos = mod(g.startPos - dx / pxPerCard, len);
+    posRef.current = nextPos;
+    applyTransforms(nextPos, isMobile);
   };
 
-  const handlePointerUpOrLeave = () => {
-    setIsInteracting(false);
-    if (!isPointerDownRef.current) return;
-    isPointerDownRef.current = false;
+  const finishDrag = () => {
+    const g = dragRef.current;
+    if (!g.active) return;
+    g.active = false;
+
+    const nearest = mod(Math.round(posRef.current), len);
+    glideToIndex(nearest, 0.32);
+
     window.setTimeout(() => {
-      hasDraggedRef.current = false;
-    }, 60);
+      dragRef.current.moved = false;
+      setIsPaused(false);
+    }, 180);
+  };
+
+  const handleCardClick = (idx: number, code: string) => {
+    if (dragRef.current.moved) return;
+    const nearest = mod(Math.round(posRef.current), len);
+
+    if (idx !== nearest) {
+      setOpenDetailCode(null);
+      glideToIndex(idx, 0.38);
+      return;
+    }
+
+    setOpenDetailCode((prev) => (prev === code ? null : code));
   };
 
   return (
     <section
       id="mekanisme"
-      className="scroll-mt-14 bg-[#f5f5f7] px-6 py-12 text-[#1d1d1f] md:px-12 md:py-16 lg:px-16"
+      className="scroll-mt-14 overflow-x-clip bg-[#09090b] px-0 py-14 text-white md:px-10 md:py-20 lg:px-14"
     >
       <div className="mx-auto max-w-[1280px]">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.9, ease: EASE }}
-          className="mb-8 text-center md:mb-10"
+          transition={{ duration: 0.85, ease: EASE }}
+          className="mb-8 px-6 text-center md:mb-11 md:px-0"
         >
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0071e3]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D4B16A]">
             Bahan &amp; Material
           </p>
-          <h2 className="mx-auto mt-2 max-w-[680px] font-sans text-[30px] font-semibold leading-[1.1] tracking-[-0.03em] text-[#1d1d1f] md:text-[42px]">
+          <h2 className="mx-auto mt-2 max-w-[680px] font-sans text-[30px] font-semibold leading-[1.1] tracking-[-0.03em] text-white md:text-[42px]">
             Material &amp; Konstruksi Produk.
           </h2>
-          <p className="mx-auto mt-2.5 max-w-[540px] font-sans text-[13.5px] leading-[1.6] text-[#6e6e73] md:text-[15px]">
-            Veneer Kayu Pir Perak, Walnut Espresso, kain wol arang matte anti-pantul,
-            serta rangka engsel baja anodized dengan bantalan kuningan presisi.
+          <p className="mx-auto mt-2.5 max-w-[540px] font-sans text-[13.5px] leading-[1.6] text-white/65 md:text-[15px]">
+            Besi, Kayu Pir &amp; Walnut, Karpet Wol Arang, Roda &amp; Engsel,
+            Keramik Ubin, serta Trim Plastik presisi.
           </p>
         </motion.div>
 
         <div
-          ref={trackRef}
-          onScroll={handleTrackScroll}
+          ref={stageRef}
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => {
+            if (!dragRef.current.active) setIsPaused(false);
+          }}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUpOrLeave}
-          onPointerLeave={handlePointerUpOrLeave}
-          onTouchStart={() => setIsInteracting(true)}
-          onTouchEnd={() => setIsInteracting(false)}
-          className="flex cursor-grab gap-4 overflow-x-auto pb-3 [-webkit-overflow-scrolling:touch] [scrollbar-width:none] active:cursor-grabbing md:gap-6 [&::-webkit-scrollbar]:hidden"
+          onPointerUp={finishDrag}
+          onPointerCancel={finishDrag}
+          className="relative mx-auto flex h-[430px] w-full cursor-grab touch-pan-y select-none items-center justify-center active:cursor-grabbing sm:h-[470px] md:h-[520px]"
         >
-          {[...CRAFT_CARDS, ...CRAFT_CARDS].map((card, idx) => {
-            const isActive = activeCode === card.code;
+          {CRAFT_CARDS.map((card, idx) => {
+            const isDetailOpen = openDetailCode === card.code;
 
             return (
-              <motion.article
-                key={`${card.code}-${idx}`}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{
-                  duration: 0.85,
-                  delay: Math.min((idx % CRAFT_CARDS.length) * 0.06, 0.18),
-                  ease: EASE,
+              <div
+                key={card.code}
+                ref={(el) => {
+                  cardRefs.current[idx] = el;
                 }}
-                className="w-[84vw] shrink-0 sm:w-[68vw] md:w-[48%] lg:w-[46%]"
+                style={{ willChange: "transform, opacity" }}
+                className="absolute h-[390px] w-[78vw] max-w-[340px] sm:h-[430px] sm:w-[360px] md:h-[480px] md:w-[390px]"
               >
                 <button
                   type="button"
-                  onClick={() => toggleCard(card.code)}
-                  onMouseEnter={() => setHoveredCode(card.code)}
-                  onMouseLeave={() =>
-                    setHoveredCode((prev) => (prev === card.code ? null : prev))
-                  }
-                  aria-expanded={isActive}
-                  className="group relative block aspect-[4/4.3] w-full overflow-hidden rounded-2xl border border-black/[0.08] bg-black text-left shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] sm:aspect-[4/3.6] md:aspect-[1/1] lg:aspect-[4/3]"
+                  onClick={() => handleCardClick(idx, card.code)}
+                  aria-expanded={isDetailOpen}
+                  className="group relative h-full w-full overflow-hidden rounded-[26px] border border-white/15 bg-gradient-to-b from-[#1b1b20] to-[#0f0f12] text-left shadow-[0_24px_64px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.22)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4B16A]"
                 >
-                  {/* Sharp default image -> blurs and zooms smoothly on hover or tap */}
-                  <SkeletonImage
+                  <CraftImage
                     src={card.src}
+                    fallbackSrc={card.fallbackSrc}
                     alt={card.alt}
-                    dark
-                    draggable={false}
-                    className={`h-full w-full select-none object-cover transition-all duration-[450ms] ease-heritage group-hover:scale-[1.03] group-hover:blur-md ${
-                      isActive ? "scale-[1.03] blur-md" : ""
-                    }`}
+                    className={`h-full w-full select-none object-cover transition-all duration-500 ${isDetailOpen ? "scale-[1.04] blur-sm brightness-75" : ""
+                      }`}
                   />
 
-                  {/* Subtle bottom readability gradient in default state */}
+                  <div
+                    ref={(el) => {
+                      veilRefs.current[idx] = el;
+                    }}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-[#09090b] transition-opacity duration-200"
+                    style={{ opacity: 0 }}
+                  />
+
                   <div
                     aria-hidden="true"
-                    className={`pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent transition-opacity duration-[450ms] ease-heritage group-hover:opacity-0 ${
-                      isActive ? "opacity-0" : "opacity-100"
-                    }`}
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-white/[0.06]"
                   />
 
-                  {/* Darkened blur backdrop on hover / tap */}
                   <div
-                    aria-hidden="true"
-                    className={`pointer-events-none absolute inset-0 bg-black/70 backdrop-blur-[3px] transition-opacity duration-[450ms] ease-heritage group-hover:opacity-100 ${
-                      isActive ? "opacity-100" : "opacity-0"
-                    }`}
-                  />
-
-                  {/* Minimal default bottom bar */}
-                  <div
-                    className={`absolute inset-x-0 bottom-0 z-10 flex items-end justify-between gap-4 p-4 transition-all duration-[450ms] ease-heritage group-hover:translate-y-2 group-hover:opacity-0 sm:p-5 md:p-6 ${
-                      isActive ? "translate-y-2 opacity-0" : "opacity-100"
-                    }`}
+                    className={`absolute inset-x-0 bottom-0 z-10 flex items-end justify-between gap-3 p-5 transition-opacity duration-300 ${isDetailOpen ? "opacity-0" : "opacity-100"
+                      }`}
                   >
                     <div className="min-w-0">
-                      <p className="label-caps text-[10px] text-[#f5f2eb]/90">
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#E5C687]">
                         {card.code} · {card.title}
                       </p>
-                      <p className="mt-1 text-[11.5px] text-[#f5f2eb]/65 sm:text-[12px]">
+                      <p className="mt-1 truncate text-[12px] text-white/75">
                         {card.material}
                       </p>
                     </div>
-                    <span className="label-caps shrink-0 text-[9.5px] text-[#b89c68]">
-                      + Detail
+                    <span className="shrink-0 rounded-full border border-white/20 bg-black/55 px-3 py-1 text-[10px] font-medium text-white/90 backdrop-blur-md">
+                      Detail
                     </span>
                   </div>
 
-                  {/* Interactive Material Overlay on Hover / Tap (never clipped on any screen) */}
                   <div
-                    className={`absolute inset-0 z-20 flex flex-col overflow-y-auto p-5 transition-all duration-[450ms] ease-heritage group-hover:translate-y-0 group-hover:opacity-100 md:p-5 lg:p-8 ${
-                      isActive
-                        ? "translate-y-0 opacity-100"
-                        : "translate-y-3 opacity-0"
-                    }`}
+                    className={`absolute inset-0 z-20 flex flex-col justify-between bg-black/75 p-5 backdrop-blur-md transition-opacity duration-300 md:p-6 ${isDetailOpen
+                        ? "pointer-events-auto opacity-100"
+                        : "pointer-events-none opacity-0"
+                      }`}
                   >
-                    <div className="my-auto w-full">
-                      <div className="flex flex-col gap-1 border-b border-white/15 pb-2 lg:flex-row lg:items-center lg:justify-between lg:gap-3 lg:pb-2.5">
-                        <span className="label-caps text-[9.5px] text-[#b89c68] lg:text-[10px]">
-                          {card.code} · {card.title}
-                        </span>
-                        <span className="text-[10.5px] text-[#f5f2eb]/65 lg:text-[11px]">
-                          {card.material}
-                        </span>
-                      </div>
+                    <div className="flex items-center justify-between border-b border-white/15 pb-3">
+                      <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#E5C687]">
+                        {card.code} · {card.title}
+                      </span>
+                      <span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-[10px] text-white/90">
+                        Tutup
+                      </span>
+                    </div>
 
-                      <h3 className="mt-2.5 font-sans text-[16px] font-semibold leading-[1.28] text-[#f5f2eb] md:text-[17px] lg:mt-4 lg:text-[21px]">
+                    <div className="my-auto py-3">
+                      <p className="text-[11px] text-white/60">{card.material}</p>
+                      <h3 className="mt-1.5 font-sans text-[18px] font-semibold leading-[1.25] text-white md:text-[20px]">
                         {card.subtitle}
                       </h3>
-
-                      <p className="mt-2 text-[12px] leading-[1.58] text-[#f5f2eb]/85 md:text-[12.5px] lg:mt-3 lg:text-[14px] lg:leading-[1.65]">
+                      <p className="mt-2.5 text-[12.5px] leading-[1.6] text-white/85 md:text-[13.5px]">
                         {card.description}
                       </p>
                     </div>
+
+                    <p className="text-[10.5px] text-white/55">
+                      Ketuk kartu lagi untuk kembali ke tampilan foto.
+                    </p>
                   </div>
                 </button>
-              </motion.article>
+              </div>
             );
           })}
         </div>
 
-        {/* Smooth Slider Controls & Pagination Dots */}
-        <div className="mt-5 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
+        <div className="mt-6 flex items-center justify-between gap-4 px-6 md:px-0">
+          <div className="flex flex-wrap items-center gap-2">
             {CRAFT_CARDS.map((card, i) => (
               <button
                 key={card.code}
                 type="button"
-                onClick={() => scrollToSlide(i)}
-                aria-label={`Lihat slide ${card.code}: ${card.title}`}
-                className={`h-2 rounded-full transition-all duration-300 ${
-                  activeIndex === i
-                    ? "w-7 bg-[#1d1d1f]"
-                    : "w-2 bg-black/20 hover:bg-black/40"
-                }`}
+                onClick={() => {
+                  setOpenDetailCode(null);
+                  glideToIndex(i, 0.42);
+                }}
+                aria-label={`Lihat kartu ${card.code}: ${card.title}`}
+                className={`h-2 rounded-full transition-all duration-300 ${activeIndex === i
+                    ? "w-7 bg-[#D4B16A]"
+                    : "w-2 bg-white/25 hover:bg-white/50"
+                  }`}
               />
             ))}
           </div>
@@ -368,19 +536,23 @@ export default function Craftsmanship() {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => scrollToSlide(activeIndex - 1)}
-              disabled={activeIndex === 0}
-              aria-label="Slide sebelumnya"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-black/10 bg-white/80 text-[15px] text-[#1d1d1f] shadow-sm backdrop-blur-md transition-all hover:bg-white disabled:opacity-35"
+              onClick={() => {
+                setOpenDetailCode(null);
+                glideToIndex(activeIndex - 1, 0.38);
+              }}
+              aria-label="Kartu sebelumnya"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/10 text-[15px] text-white backdrop-blur-md transition-colors hover:border-[#D4B16A] hover:text-[#E5C687]"
             >
               ←
             </button>
             <button
               type="button"
-              onClick={() => scrollToSlide(activeIndex + 1)}
-              disabled={activeIndex === CRAFT_CARDS.length - 1}
-              aria-label="Slide berikutnya"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-black/10 bg-white/80 text-[15px] text-[#1d1d1f] shadow-sm backdrop-blur-md transition-all hover:bg-white disabled:opacity-35"
+              onClick={() => {
+                setOpenDetailCode(null);
+                glideToIndex(activeIndex + 1, 0.38);
+              }}
+              aria-label="Kartu berikutnya"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/10 text-[15px] text-white backdrop-blur-md transition-colors hover:border-[#D4B16A] hover:text-[#E5C687]"
             >
               →
             </button>
