@@ -3,6 +3,8 @@
 @tailwind utilities;
 
 :root {
+  --font-serif: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --bg: #fbfbfd;
   --fg: #1d1d1f;
   --fg-muted: #6e6e73;
