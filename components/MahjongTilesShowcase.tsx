@@ -216,6 +216,7 @@ export default function MahjongTilesShowcase() {
   const [paused, setPaused] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const prefersReduced = useReducedMotion();
+  const sectionRef = useRef<HTMLElement | null>(null);
   const pausedRef = useRef(paused);
   const phaseRef = useRef(0);
   const targetPhaseRef = useRef<number | null>(null);
@@ -234,13 +235,19 @@ export default function MahjongTilesShowcase() {
     pausedRef.current = paused;
   }, [paused]);
 
-  // Continuous silky-smooth rolling arc animation (60fps RAF)
+  // Continuous silky-smooth rolling arc animation (only runs while in viewport)
   useEffect(() => {
     if (prefersReduced) return;
+    const sectionEl = sectionRef.current;
     let rafId = 0;
     let lastTime = performance.now();
+    let inView = true;
 
     const tick = (now: number) => {
+      if (!inView) {
+        rafId = 0;
+        return;
+      }
       const dt = Math.min(0.033, (now - lastTime) / 1000);
       lastTime = now;
 
@@ -264,8 +271,23 @@ export default function MahjongTilesShowcase() {
       rafId = requestAnimationFrame(tick);
     };
 
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        if (inView && rafId === 0) {
+          lastTime = performance.now();
+          rafId = requestAnimationFrame(tick);
+        }
+      },
+      { rootMargin: "150px" }
+    );
+    if (sectionEl) observer.observe(sectionEl);
+
     rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+    return () => {
+      cancelAnimationFrame(rafId);
+      observer.disconnect();
+    };
   }, [prefersReduced, total]);
 
   const activeIdx = Math.round(phase) % total;
@@ -283,6 +305,7 @@ export default function MahjongTilesShowcase() {
   return (
     <section
       id="kartu-mahjong"
+      ref={sectionRef}
       className="relative z-20 overflow-hidden bg-black px-6 py-24 md:px-12 md:py-32 lg:px-16"
       aria-label="Macam-macam kartu dan ubin mahjong"
     >

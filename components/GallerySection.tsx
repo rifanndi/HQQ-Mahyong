@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import SkeletonImage from "./SkeletonImage";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -75,10 +76,10 @@ function GalleryCard({
       className="group w-full overflow-hidden rounded-3xl border border-black/[0.06] bg-white p-3.5 text-left shadow-[0_8px_28px_rgba(0,0,0,0.05)] transition-all duration-300 hover:border-[#D4B16A]/55 hover:shadow-[0_14px_36px_rgba(0,0,0,0.09)]"
     >
       <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-black">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <SkeletonImage
           src={photo.src}
           alt={photo.title}
+          dark
           className="h-full w-full object-cover transition-transform duration-700 ease-heritage group-hover:scale-[1.03]"
         />
       </div>

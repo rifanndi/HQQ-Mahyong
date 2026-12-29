@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import SkeletonImage from "./SkeletonImage";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -91,43 +92,80 @@ export default function Craftsmanship() {
     setActiveIndex(clamped);
   };
 
+  // Smooth continuous infinite marquee to the left (pauses when off-screen or interacting)
   useEffect(() => {
-    if (
-      prefersReduced ||
-      activeCode !== null ||
-      hoveredCode !== null ||
-      isInteracting
-    ) {
-      return;
-    }
-    const timer = window.setInterval(() => {
-      setActiveIndex((prev) => {
-        const next = (prev + 1) % CRAFT_CARDS.length;
-        const track = trackRef.current;
-        const cardEl = track?.children[next] as HTMLElement | undefined;
-        if (track && cardEl) {
-          track.scrollTo({
-            left: cardEl.offsetLeft - track.offsetLeft,
-            behavior: "smooth",
-          });
+    if (prefersReduced) return;
+    const track = trackRef.current;
+    if (!track) return;
+
+    let rafId = 0;
+    let lastTime = performance.now();
+    let inView = true;
+    const speedPxPerSec = 42;
+
+    const tick = (now: number) => {
+      if (!inView) {
+        rafId = 0;
+        return;
+      }
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      const paused =
+        activeCode !== null || hoveredCode !== null || isInteracting;
+
+      if (!paused && track.scrollWidth > track.clientWidth) {
+        const halfWidth = track.scrollWidth / 2;
+        track.scrollLeft += speedPxPerSec * dt;
+        if (track.scrollLeft >= halfWidth) {
+          track.scrollLeft -= halfWidth;
         }
-        return next;
-      });
-    }, 2000);
-    return () => window.clearInterval(timer);
+      }
+
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        if (inView && rafId === 0) {
+          lastTime = performance.now();
+          rafId = requestAnimationFrame(tick);
+        }
+      },
+      { rootMargin: "120px" }
+    );
+    obs.observe(track);
+
+    rafId = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(rafId);
+      obs.disconnect();
+    };
   }, [activeCode, hoveredCode, isInteracting, prefersReduced]);
 
   const handleTrackScroll = () => {
     const track = trackRef.current;
     if (!track) return;
+
+    // Seamless wrap-around during manual scroll/drag
+    const halfWidth = track.scrollWidth / 2;
+    if (halfWidth > 0) {
+      if (track.scrollLeft >= halfWidth) {
+        track.scrollLeft -= halfWidth;
+      } else if (track.scrollLeft <= 1 && isInteracting) {
+        track.scrollLeft += halfWidth;
+      }
+    }
+
     const children = Array.from(track.children) as HTMLElement[];
     if (children.length === 0) return;
 
     let closestIdx = 0;
     let minDiff = Infinity;
-    for (let i = 0; i < children.length; i++) {
+    for (let i = 0; i < CRAFT_CARDS.length; i++) {
       const diff = Math.abs(
-        children[i].offsetLeft - track.offsetLeft - track.scrollLeft
+        children[i].offsetLeft - track.offsetLeft - (track.scrollLeft % halfWidth)
       );
       if (diff < minDiff) {
         minDiff = diff;
@@ -146,8 +184,6 @@ export default function Craftsmanship() {
     hasDraggedRef.current = false;
     dragStartXRef.current = e.clientX;
     scrollStartLeftRef.current = track.scrollLeft;
-    track.style.scrollSnapType = "none";
-    track.style.scrollBehavior = "auto";
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -165,11 +201,6 @@ export default function Craftsmanship() {
     setIsInteracting(false);
     if (!isPointerDownRef.current) return;
     isPointerDownRef.current = false;
-    const track = trackRef.current;
-    if (track) {
-      track.style.scrollSnapType = "";
-      track.style.scrollBehavior = "";
-    }
     window.setTimeout(() => {
       hasDraggedRef.current = false;
     }, 60);
@@ -209,23 +240,23 @@ export default function Craftsmanship() {
           onPointerLeave={handlePointerUpOrLeave}
           onTouchStart={() => setIsInteracting(true)}
           onTouchEnd={() => setIsInteracting(false)}
-          className="flex cursor-grab snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-3 [-webkit-overflow-scrolling:touch] [scrollbar-width:none] active:cursor-grabbing md:gap-6 [&::-webkit-scrollbar]:hidden"
+          className="flex cursor-grab gap-4 overflow-x-auto pb-3 [-webkit-overflow-scrolling:touch] [scrollbar-width:none] active:cursor-grabbing md:gap-6 [&::-webkit-scrollbar]:hidden"
         >
-          {CRAFT_CARDS.map((card, idx) => {
+          {[...CRAFT_CARDS, ...CRAFT_CARDS].map((card, idx) => {
             const isActive = activeCode === card.code;
 
             return (
               <motion.article
-                key={card.code}
+                key={`${card.code}-${idx}`}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.15 }}
                 transition={{
                   duration: 0.85,
-                  delay: Math.min(idx * 0.06, 0.18),
+                  delay: Math.min((idx % CRAFT_CARDS.length) * 0.06, 0.18),
                   ease: EASE,
                 }}
-                className="w-[84vw] shrink-0 snap-center sm:w-[68vw] md:w-[48%] md:snap-start lg:w-[46%]"
+                className="w-[84vw] shrink-0 sm:w-[68vw] md:w-[48%] lg:w-[46%]"
               >
                 <button
                   type="button"
@@ -238,10 +269,10 @@ export default function Craftsmanship() {
                   className="group relative block aspect-[4/4.3] w-full overflow-hidden rounded-2xl border border-black/[0.08] bg-black text-left shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] sm:aspect-[4/3.6] md:aspect-[1/1] lg:aspect-[4/3]"
                 >
                   {/* Sharp default image -> blurs and zooms smoothly on hover or tap */}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <SkeletonImage
                     src={card.src}
                     alt={card.alt}
+                    dark
                     draggable={false}
                     className={`h-full w-full select-none object-cover transition-all duration-[450ms] ease-heritage group-hover:scale-[1.03] group-hover:blur-md ${
                       isActive ? "scale-[1.03] blur-md" : ""

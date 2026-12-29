@@ -77,7 +77,7 @@ export default function Navbar() {
         aria-label="Navigasi utama"
         className={`pointer-events-auto relative z-50 mx-auto flex h-14 max-w-[1060px] items-center justify-between rounded-full border px-5 backdrop-blur-2xl backdrop-saturate-[180%] transition-colors duration-300 md:h-16 md:px-8 ${overDark
           ? "border-white/[0.16] bg-[#161618]/65 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_10px_34px_rgba(0,0,0,0.4)]"
-          : "border-black/[0.08] bg-white/65 text-[#1d1d1f] shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_10px_34px_rgba(0,0,0,0.08)]"
+          : "border-black/[0.1] bg-[#c8c5be]/65 text-[#1d1d1f] shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_10px_34px_rgba(0,0,0,0.1)]"
           }`}
       >
         {/* Left: Logo + HQQ */}
@@ -101,7 +101,7 @@ export default function Navbar() {
         </a>
 
         {/* Desktop Links */}
-        <ul className="hidden items-center gap-7 md:flex lg:gap-9">
+        <ul className="hidden items-center gap-2 md:flex lg:gap-3">
           {NAV_LINKS.map((item) => {
             const isActive = activeHref === item.href;
             return (
@@ -109,27 +109,29 @@ export default function Navbar() {
                 <a
                   href={item.href}
                   onClick={() => setActiveHref(item.href)}
-                  className={`relative inline-flex items-center py-2 text-[13.5px] transition-colors ${overDark
+                  className={`relative inline-flex items-center rounded-full px-4 py-1.5 text-[13.5px] transition-colors ${overDark
                     ? isActive
-                      ? "font-semibold text-white"
+                      ? "font-semibold text-[#FFF6E0]"
                       : "font-medium text-white/75 hover:text-white"
                     : isActive
-                      ? "font-semibold text-[#1d1d1f]"
+                      ? "font-semibold text-[#4A3512]"
                       : "font-medium text-[#1d1d1f]/70 hover:text-[#1d1d1f]"
                     }`}
                 >
-                  <span>{item.label}</span>
                   {isActive && (
                     <motion.span
-                      layoutId="nav-active-underline"
+                      layoutId="nav-active-pill"
                       transition={{
-                        duration: prefersReduced ? 0 : 0.3,
+                        duration: prefersReduced ? 0 : 0.35,
                         ease: [0.22, 1, 0.36, 1],
                       }}
-                      className={`absolute inset-x-0 bottom-0 h-[2.5px] rounded-full ${overDark ? "bg-[#E5C687]" : "bg-[#E5C687]"
+                      className={`absolute inset-0 rounded-full backdrop-blur-md ${overDark
+                        ? "border border-[#E5C687]/45 bg-gradient-to-b from-[#E5C687]/32 via-[#C9A05C]/20 to-[#9A7432]/15 shadow-[inset_0_1px_0_rgba(255,243,214,0.45),0_4px_16px_rgba(201,160,92,0.22)]"
+                        : "border border-[#C9A05C]/45 bg-gradient-to-b from-[#F5E3B8]/70 via-[#E5C687]/45 to-[#C9A05C]/28 shadow-[inset_0_1px_0_rgba(255,250,235,0.9),0_3px_12px_rgba(180,136,64,0.18)]"
                         }`}
                     />
                   )}
+                  <span className="relative z-10">{item.label}</span>
                 </a>
               </li>
             );
@@ -192,7 +194,7 @@ export default function Navbar() {
               }}
               className={`pointer-events-auto relative z-50 mx-auto mt-2 max-w-[1060px] overflow-hidden rounded-3xl border p-3 backdrop-blur-2xl backdrop-saturate-[180%] transition-colors duration-300 md:hidden ${overDark
                 ? "border-white/[0.16] bg-[#161618]/72 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_18px_40px_rgba(0,0,0,0.45)]"
-                : "border-black/[0.08] bg-white/70 text-[#1d1d1f] shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_18px_40px_rgba(0,0,0,0.14)]"
+                : "border-black/[0.1] bg-[#c8c5be]/80 text-[#1d1d1f] shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_18px_40px_rgba(0,0,0,0.14)]"
                 }`}
             >
               <ul className="flex flex-col gap-1">
@@ -208,10 +210,10 @@ export default function Navbar() {
                         }}
                         className={`flex min-h-[44px] items-center justify-between rounded-2xl px-4 py-2.5 text-[15px] transition-colors ${overDark
                           ? isActive
-                            ? "bg-[#E5C687]/20 font-semibold text-[#E5C687]"
+                            ? "border border-[#E5C687]/40 bg-gradient-to-r from-[#E5C687]/25 to-[#C9A05C]/15 font-semibold text-[#FFF6E0] shadow-[inset_0_1px_0_rgba(255,243,214,0.3)]"
                             : "font-medium text-white/90 hover:bg-white/10"
                           : isActive
-                            ? "bg-[#E5C687]/12 font-semibold text-[#E5C687]"
+                            ? "border border-[#C9A05C]/40 bg-gradient-to-r from-[#F5E3B8]/65 to-[#E5C687]/35 font-semibold text-[#4A3512] shadow-[inset_0_1px_0_rgba(255,250,235,0.85)]"
                             : "font-medium text-[#1d1d1f]/85 hover:bg-black/[0.05]"
                           }`}
                       >

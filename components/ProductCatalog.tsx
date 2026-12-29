@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useCart, formatIDR, CartProduct } from "./CartProvider";
+import SkeletonImage from "./SkeletonImage";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const DEMO_COUNT = 18;
@@ -10,6 +11,10 @@ const DEMO_COUNT = 18;
 function demoUrl(idx: number) {
   return `/sequence/table-demo/frame-${String(idx + 1).padStart(3, "0")}.webp`;
 }
+
+// Subtle paper/matte grain texture (tanpa file eksternal)
+const PAPER_GRAIN_BG =
+  "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E\")";
 
 type CatalogVariant = CartProduct & {
   index: string;
@@ -25,7 +30,7 @@ type CatalogVariant = CartProduct & {
 };
 
 const VARIANTS: CatalogVariant[] = [
-  // Baris 1: Hitam - Hitam
+  // Baris 1 (Desktop): Hitam - Hitam | Mobile: Hitam (0), Putih (1)
   {
     id: "songxia-x1-meja-makan",
     index: "01",
@@ -77,7 +82,7 @@ const VARIANTS: CatalogVariant[] = [
       "/images/craftsmanship-tiles.png",
     ],
   },
-  // Baris 2: Putih - Putih
+  // Baris 2 (Desktop): Putih - Putih | Mobile: Hitam (2), Putih (3)
   {
     id: "songxia-x2-meja-makan",
     index: "03",
@@ -128,7 +133,7 @@ const VARIANTS: CatalogVariant[] = [
       "/images/craftsmanship-tiles.png",
     ],
   },
-  // Baris 3: Hitam - Hitam
+  // Baris 3 (Desktop): Hitam - Hitam | Mobile: Hitam (4), Putih (5)
   {
     id: "songxia-x87-meja-makan",
     index: "05",
@@ -185,17 +190,32 @@ function SequencePreview({ active }: { active: boolean }) {
   const prefersReduced = useReducedMotion();
   const [frameIdx, setFrameIdx] = useState(0);
   const [playing, setPlaying] = useState(true);
+  const [firstLoaded, setFirstLoaded] = useState(false);
+  const [inView, setInView] = useState(false);
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const dirRef = useRef(1);
 
   useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { rootMargin: "200px" }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!inView) return;
     for (let i = 0; i < DEMO_COUNT; i++) {
       const img = new Image();
       img.src = demoUrl(i);
     }
-  }, []);
+  }, [inView]);
 
   useEffect(() => {
-    if (prefersReduced || !playing || !active) return;
+    if (prefersReduced || !playing || !active || !inView) return;
     const timer = window.setInterval(() => {
       setFrameIdx((prev) => {
         let next = prev + dirRef.current;
@@ -210,15 +230,26 @@ function SequencePreview({ active }: { active: boolean }) {
       });
     }, 135);
     return () => window.clearInterval(timer);
-  }, [playing, active, prefersReduced]);
+  }, [playing, active, inView, prefersReduced]);
 
   return (
-    <div className="relative h-full w-full overflow-hidden">
+    <div ref={containerRef} className="relative h-full w-full overflow-hidden">
+      {!firstLoaded && (
+        <div
+          aria-hidden="true"
+          className="skeleton-shimmer-dark absolute inset-0"
+        />
+      )}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={demoUrl(frameIdx)}
         alt={`Demonstrasi mekanisme pengangkatan ubin otomatis frame ${frameIdx + 1}`}
-        className="h-full w-full object-cover object-center"
+        loading="lazy"
+        decoding="async"
+        onLoad={() => setFirstLoaded(true)}
+        className={`h-full w-full object-cover object-center transition-opacity duration-500 ${
+          firstLoaded ? "opacity-100" : "opacity-0"
+        }`}
       />
       <button
         type="button"
@@ -336,13 +367,13 @@ export default function ProductCatalog() {
   return (
     <section
       id="katalog"
-      className="relative scroll-mt-14 overflow-hidden bg-[#fbfbfd] px-3 pb-16 pt-3 md:px-4 md:pb-20 md:pt-4"
+      className="relative scroll-mt-14 overflow-x-clip bg-[#fbfbfd] px-3 pb-16 pt-3 md:px-4 md:pb-20 md:pt-4"
       aria-label="Katalog Produk Songxia"
     >
-      {/* Subtle ambient light orbs so iOS 26 Liquid Glass cards refract depth */}
+      {/* Subtle ambient light orbs (desktop only so mobile GPU stays light) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden"
+        className="pointer-events-none absolute inset-0 hidden overflow-hidden md:block"
       >
         <div className="absolute -left-24 top-10 h-96 w-96 rounded-full bg-[#d6c7b2]/25 blur-[140px]" />
         <div className="absolute right-0 top-1/3 h-[420px] w-[420px] rounded-full bg-[#d4b16a]/20 blur-[140px]" />
@@ -351,49 +382,85 @@ export default function ProductCatalog() {
         <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#f5f5f7] via-[#f5f5f7]/75 to-transparent" />
       </div>
 
-      {/* Apple-style 2-Column Bento Promo Grid (Baris 1 Hitam, Baris 2 Putih, Baris 3 Hitam) */}
-      <div className="relative z-10 grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
+      {/* Mobile: Sticky Stacking Cards (timbul + serat kertas matte) | Desktop: 2-Column Grid */}
+      <div className="relative z-10 flex flex-col gap-6 md:grid md:grid-cols-2 md:gap-4">
         {VARIANTS.map((item, idx) => {
-          const isDark = item.theme === "dark";
+          const isMobileDark = idx % 2 === 0;
+          const isDesktopDark = item.theme === "dark";
+
+          // Elevated tactile matte card (solid, timbul, dan tidak tembus pandang saat di-stack di HP)
+          const articleThemeClasses = `${isMobileDark
+              ? "border border-white/15 bg-gradient-to-b from-[#171719] to-[#0d0d0f] text-white shadow-[0_-10px_28px_rgba(0,0,0,0.26),0_20px_42px_rgba(0,0,0,0.34),inset_0_1px_0_rgba(255,255,255,0.2)]"
+              : "border border-[#d8d5ce] bg-gradient-to-b from-[#fdfcf9] to-[#f4f1eb] text-[#1d1d1f] shadow-[0_-10px_28px_rgba(0,0,0,0.10),0_18px_38px_rgba(0,0,0,0.12),inset_0_1px_0_rgba(255,255,255,0.95)]"
+            } ${isDesktopDark
+              ? "md:border-white/15 md:bg-gradient-to-b md:from-[#171719] md:to-[#0d0d0f] md:text-white md:shadow-[0_14px_32px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.18)]"
+              : "md:border-[#d8d5ce] md:bg-gradient-to-b md:from-[#fdfcf9] md:to-[#f4f1eb] md:text-[#1d1d1f] md:shadow-[0_10px_26px_rgba(0,0,0,0.06),inset_0_1px_0_rgba(255,255,255,0.95)]"
+            }`;
+
+          const grainOpacityClasses = `${isMobileDark ? "opacity-[0.045] mix-blend-screen" : "opacity-[0.035] mix-blend-multiply"
+            } ${isDesktopDark
+              ? "md:opacity-[0.045] md:mix-blend-screen"
+              : "md:opacity-[0.035] md:mix-blend-multiply"
+            }`;
+
+          const subtitleClasses = `${isMobileDark ? "text-[#f5f5f7]/80" : "text-[#1d1d1f]/80"
+            } ${isDesktopDark ? "md:text-[#f5f5f7]/80" : "md:text-[#1d1d1f]/80"}`;
+
+          const metaClasses = `${isMobileDark ? "text-[#a1a1a6]" : "text-[#6e6e73]"
+            } ${isDesktopDark ? "md:text-[#a1a1a6]" : "md:text-[#6e6e73]"}`;
+
+          const detailBtnClasses = `${isMobileDark
+              ? "border-white/25 bg-white/10 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] hover:border-[#D4B16A] hover:bg-[#D4B16A] hover:text-[#14110D]"
+              : "border-[#D4B16A]/60 bg-white text-[#8A6924] shadow-[0_3px_10px_rgba(0,0,0,0.05),inset_0_1px_0_rgba(255,255,255,0.9)] hover:bg-[#D4B16A] hover:text-[#14110D]"
+            } ${isDesktopDark
+              ? "md:border-white/25 md:bg-white/10 md:text-white md:shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] md:hover:border-[#D4B16A] md:hover:bg-[#D4B16A] md:hover:text-[#14110D]"
+              : "md:border-[#D4B16A]/60 md:bg-white md:text-[#8A6924] md:shadow-[0_3px_10px_rgba(0,0,0,0.05),inset_0_1px_0_rgba(255,255,255,0.9)] md:hover:bg-[#D4B16A] md:hover:text-[#14110D]"
+            }`;
+
+          const imageBorderClasses = `${isMobileDark
+              ? "border-white/15 shadow-[0_10px_24px_rgba(0,0,0,0.45)]"
+              : "border-black/[0.08] shadow-[0_8px_20px_rgba(0,0,0,0.08)]"
+            } ${isDesktopDark
+              ? "md:border-white/15 md:shadow-[0_10px_24px_rgba(0,0,0,0.35)]"
+              : "md:border-black/[0.08] md:shadow-[0_6px_16px_rgba(0,0,0,0.06)]"
+            }`;
+
           return (
             <motion.article
               key={item.id}
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
+              viewport={{ once: true, amount: 0.12 }}
               transition={{
-                duration: 0.7,
-                delay: (idx % 2) * 0.08,
+                duration: 0.65,
+                delay: (idx % 2) * 0.06,
                 ease: EASE,
               }}
-              className={`relative flex flex-col justify-between overflow-hidden rounded-[26px] pt-10 text-center transition-transform duration-500 md:pt-12 ${isDark
-                  ? "liquid-glass bg-[#0e0e10]/85 text-white !shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_10px_28px_rgba(0,0,0,0.14)]"
-                  : "liquid-glass-light !border !border-[#d2d2d7]/90 text-[#1d1d1f] !shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_8px_24px_rgba(0,0,0,0.04)]"
-                }`}
+              style={{
+                top: `calc(76px + ${idx * 14}px)`,
+                zIndex: idx + 1,
+              }}
+              className={`sticky flex flex-col justify-between overflow-hidden rounded-[28px] pt-9 text-center transition-transform duration-500 md:static md:top-auto md:z-auto md:rounded-[26px] md:pt-12 ${articleThemeClasses}`}
             >
-              {/* Specular top glass sheen */}
+              {/* Tactile subtle matte paper fiber texture overlay */}
               <div
                 aria-hidden="true"
-                className={`pointer-events-none absolute inset-x-0 top-0 h-24 ${isDark
-                    ? "bg-gradient-to-b from-white/[0.08] to-transparent"
-                    : "bg-gradient-to-b from-white/70 to-transparent"
-                  }`}
+                style={{ backgroundImage: PAPER_GRAIN_BG }}
+                className={`pointer-events-none absolute inset-0 bg-[length:180px_180px] ${grainOpacityClasses}`}
               />
 
-              {/* Centered Apple-style Header + Pill Buttons */}
+              {/* Centered Header + Pill Buttons */}
               <div className="relative z-10 mx-auto max-w-[460px] px-6">
-                <h3 className="font-sans text-[28px] font-semibold leading-[1.1] tracking-[-0.02em] md:text-[34px]">
+                <h3 className="font-sans text-[26px] font-semibold leading-[1.1] tracking-[-0.02em] sm:text-[28px] md:text-[34px]">
                   {item.name}
                 </h3>
                 <p
-                  className={`mt-2 font-sans text-[15px] leading-[1.45] md:text-[17px] ${isDark ? "text-[#f5f5f7]/80" : "text-[#1d1d1f]/80"
-                    }`}
+                  className={`mt-2 font-sans text-[14.5px] leading-[1.45] sm:text-[15px] md:text-[17px] ${subtitleClasses}`}
                 >
                   {item.variant} · {formatIDR(item.price)}
                 </p>
                 <p
-                  className={`mt-1.5 text-[13px] leading-[1.5] ${isDark ? "text-[#a1a1a6]" : "text-[#6e6e73]"
-                    }`}
+                  className={`mt-1.5 text-[12.5px] leading-[1.5] sm:text-[13px] ${metaClasses}`}
                 >
                   {item.dimensionsOpen} · {item.cycle} ({item.noise})
                 </p>
@@ -408,10 +475,7 @@ export default function ProductCatalog() {
                   <button
                     type="button"
                     onClick={() => openGlassdoor(item)}
-                    className={`rounded-full border px-5 py-2 text-[13px] font-medium backdrop-blur-md transition-all duration-300 ${isDark
-                        ? "border-white/25 bg-white/10 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] hover:border-[#D4B16A] hover:bg-[#D4B16A] hover:text-[#14110D]"
-                        : "border-[#D4B16A]/60 bg-white/60 text-[#8A6924] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_4px_14px_rgba(0,0,0,0.06)] hover:bg-[#D4B16A] hover:text-[#14110D]"
-                      }`}
+                    className={`rounded-full border px-5 py-2 text-[13px] font-medium transition-all duration-300 ${detailBtnClasses}`}
                   >
                     Detail
                   </button>
@@ -419,18 +483,17 @@ export default function ProductCatalog() {
               </div>
 
               {/* Clean Product Image Area */}
-              <div className="relative z-10 mt-8 aspect-[16/10] w-full overflow-hidden px-4 pb-4 md:px-6 md:pb-6">
+              <div className="relative z-10 mt-7 aspect-[16/10] w-full overflow-hidden px-4 pb-4 md:mt-8 md:px-6 md:pb-6">
                 <div
-                  className={`h-full w-full overflow-hidden rounded-2xl border ${isDark ? "border-white/15" : "border-white/80 shadow-sm"
-                    }`}
+                  className={`h-full w-full overflow-hidden rounded-2xl border ${imageBorderClasses}`}
                 >
                   {item.media === "sequence" ? (
                     <SequencePreview active />
                   ) : (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
+                    <SkeletonImage
                       src={item.image}
                       alt={item.name}
+                      dark={isDesktopDark}
                       className="h-full w-full object-cover object-center transition-transform duration-700 ease-heritage hover:scale-[1.03]"
                     />
                   )}
@@ -548,7 +611,7 @@ export default function ProductCatalog() {
                 }
                 onTouchMove={(e) => handleDragMove(e.touches[0].clientY)}
                 onTouchEnd={handleDragEnd}
-                className="min-h-0 flex-1 snap-y snap-mandatory overflow-y-auto overscroll-contain scroll-smooth px-5 py-5 [-webkit-overflow-scrolling:touch] md:px-8 md:py-6"
+                className="min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-smooth px-5 py-5 [-webkit-overflow-scrolling:touch] [scrollbar-width:none] md:px-8 md:py-6 [&::-webkit-scrollbar]:hidden"
               >
                 <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:gap-8">
                   <div className="min-w-0 snap-start space-y-3 md:col-span-7">
@@ -560,7 +623,7 @@ export default function ProductCatalog() {
                         className="h-full w-full object-cover transition-opacity duration-300"
                       />
                     </div>
-                    <div className="flex snap-x snap-mandatory gap-2.5 overflow-x-auto scroll-smooth pb-1">
+                    <div className="flex snap-x snap-mandatory gap-2.5 overflow-x-auto scroll-smooth pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                       {glassdoorVariant.gallery.map((src, i) => (
                         <button
                           key={src}

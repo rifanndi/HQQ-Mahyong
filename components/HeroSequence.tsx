@@ -859,7 +859,8 @@ export default function HeroSequence() {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    const section = sectionRef.current;
+    if (!canvas || !section) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
@@ -872,10 +873,12 @@ export default function HeroSequence() {
     let height = 0;
     let rafId = 0;
     let idleTime = 0;
+    let inView = true;
     const mountStart = performance.now();
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const maxDpr = window.innerWidth < 640 ? 1.5 : 2;
+      const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
       const rect = canvas.getBoundingClientRect();
       width = Math.max(1, rect.width);
       height = Math.max(1, rect.height);
@@ -890,6 +893,11 @@ export default function HeroSequence() {
     window.addEventListener("resize", resize);
 
     const tick = () => {
+      if (!inView) {
+        rafId = 0;
+        return;
+      }
+
       const target = targetProgressRef.current;
       const current = currentProgressRef.current;
       currentProgressRef.current = current + (target - current) * 0.1;
@@ -914,10 +922,22 @@ export default function HeroSequence() {
       rafId = requestAnimationFrame(tick);
     };
 
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        if (inView && rafId === 0) {
+          rafId = requestAnimationFrame(tick);
+        }
+      },
+      { rootMargin: "120px" }
+    );
+    observer.observe(section);
+
     rafId = requestAnimationFrame(tick);
 
     return () => {
       cancelAnimationFrame(rafId);
+      observer.disconnect();
       window.removeEventListener("resize", resize);
     };
   }, [prefersReduced]);

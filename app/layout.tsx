@@ -4,6 +4,7 @@ import "./globals.css";
 import { CartProvider } from "@/components/CartProvider";
 import ChineseAudioPlayer from "@/components/ChineseAudioPlayer";
 import DragonCursor from "@/components/DragonCursor";
+import SmoothScrollProvider from "@/components/SmoothScrollProvider";
 
 const fraunces = Fraunces({
   subsets: ["latin"],
@@ -39,9 +40,11 @@ export default function RootLayout({
   return (
     <html lang="id" className={`${fraunces.variable} ${jakarta.variable}`}>
       <body className="bg-[#fbfbfd] font-sans text-[#1d1d1f] antialiased">
-        <CartProvider>{children}</CartProvider>
-        <ChineseAudioPlayer />
-        <DragonCursor />
+        <SmoothScrollProvider>
+          <CartProvider>{children}</CartProvider>
+          <ChineseAudioPlayer />
+          <DragonCursor />
+        </SmoothScrollProvider>
       </body>
     </html>
   );
